@@ -1,0 +1,301 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(uuid())
+  email         String   @unique
+  firstName     String
+  lastName      String
+  password      String
+  phone         String?
+  avatar        String?
+  emailVerified Boolean  @default(false)
+  phoneVerified Boolean  @default(false)
+  isActive      Boolean  @default(true)
+  role          UserRole @default(USER)
+  permissions   String[] @default([])
+
+  // Two-factor authentication
+  twoFactorEnabled Boolean  @default(false)
+  twoFactorSecret  String?
+  backupCodes      String[]
+
+  // Password reset
+  passwordResetToken   String?
+  passwordResetExpires DateTime?
+
+  // Email verification
+  emailVerificationToken   String?
+  emailVerificationExpires DateTime?
+
+  // Login tracking
+  lastLoginAt   DateTime?
+  lastLoginIp   String?
+  loginAttempts Int       @default(0)
+  lockoutUntil  DateTime?
+
+  // Audit fields
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  createdBy String?
+  updatedBy String?
+
+  // Relationships
+  profile       UserProfile?
+  addresses     Address[]
+  sessions      UserSession[]
+  auditLogs     AuditLog[]
+  notifications UserNotification[]
+
+  @@index([email])
+  @@index([role])
+  @@index([isActive])
+  @@index([createdAt])
+  @@map("users")
+}
+
+model UserProfile {
+  id          String    @id @default(uuid())
+  userId      String    @unique
+  dateOfBirth DateTime?
+  gender      Gender?
+  bio         String?
+  website     String?
+  company     String?
+  location    String?
+  timezone    String?
+  language    String    @default("en")
+  currency    String    @default("USD")
+
+  // Preferences
+  notifications Json   @default("{}")
+  privacy       Json   @default("{}")
+  theme         String @default("light")
+
+  // Social links
+  socialLinks Json @default("{}")
+
+  // Marketing preferences
+  marketingEmails Boolean @default(false)
+  productUpdates  Boolean @default(true)
+
+  // Audit fields
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relationships
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("user_profiles")
+}
+
+model Address {
+  id         String      @id @default(uuid())
+  userId     String
+  type       AddressType @default(SHIPPING)
+  label      String? // e.g., "Home", "Work"
+  firstName  String
+  lastName   String
+  company    String?
+  street     String
+  street2    String?
+  city       String
+  state      String
+  postalCode String
+  country    String      @default("US")
+  phone      String?
+  isDefault  Boolean     @default(false)
+
+  // Validation
+  isValidated Boolean   @default(false)
+  validatedAt DateTime?
+
+  // Audit fields
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relationships
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([type])
+  @@index([isDefault])
+  @@map("addresses")
+}
+
+model UserSession {
+  id             String   @id @default(uuid())
+  userId         String
+  token          String   @unique
+  refreshToken   String?  @unique
+  deviceInfo     Json?
+  ipAddress      String
+  userAgent      String?
+  location       String?
+  isActive       Boolean  @default(true)
+  expiresAt      DateTime
+  lastActivityAt DateTime @default(now())
+
+  // Audit fields
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relationships
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([token])
+  @@index([refreshToken])
+  @@index([expiresAt])
+  @@index([isActive])
+  @@map("user_sessions")
+}
+
+model AuditLog {
+  id         String      @id @default(uuid())
+  userId     String?
+  action     String
+  resource   String
+  resourceId String?
+  oldValues  Json?
+  newValues  Json?
+  ipAddress  String
+  userAgent  String?
+  metadata   Json?
+  severity   LogSeverity @default(INFO)
+
+  // Audit fields
+  createdAt DateTime @default(now())
+
+  // Relationships
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([action])
+  @@index([resource])
+  @@index([createdAt])
+  @@index([severity])
+  @@map("audit_logs")
+}
+
+model UserNotification {
+  id       String               @id @default(uuid())
+  userId   String
+  type     NotificationType
+  title    String
+  message  String
+  data     Json?
+  read     Boolean              @default(false)
+  readAt   DateTime?
+  priority NotificationPriority @default(NORMAL)
+
+  // Delivery tracking
+  emailSent   Boolean   @default(false)
+  emailSentAt DateTime?
+  pushSent    Boolean   @default(false)
+  pushSentAt  DateTime?
+
+  // Audit fields
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relationships
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([type])
+  @@index([read])
+  @@index([priority])
+  @@index([createdAt])
+  @@map("user_notifications")
+}
+
+model PasswordHistory {
+  id           String @id @default(uuid())
+  userId       String
+  passwordHash String
+
+  // Audit fields
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+  @@map("password_history")
+}
+
+model LoginAttempt {
+  id            String  @id @default(uuid())
+  email         String
+  ipAddress     String
+  userAgent     String?
+  success       Boolean
+  failureReason String?
+  location      String?
+
+  // Audit fields
+  createdAt DateTime @default(now())
+
+  @@index([email])
+  @@index([ipAddress])
+  @@index([success])
+  @@index([createdAt])
+  @@map("login_attempts")
+}
+
+// Enums
+enum UserRole {
+  USER
+  ADMIN
+  MODERATOR
+  STAFF
+  SUPER_ADMIN
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+  PREFER_NOT_TO_SAY
+}
+
+enum AddressType {
+  SHIPPING
+  BILLING
+  BOTH
+}
+
+enum LogSeverity {
+  DEBUG
+  INFO
+  WARN
+  ERROR
+  CRITICAL
+}
+
+enum NotificationType {
+  SYSTEM
+  ORDER
+  PAYMENT
+  PROMOTION
+  SECURITY
+  NEWSLETTER
+  PRODUCT_UPDATE
+  ACCOUNT
+}
+
+enum NotificationPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
