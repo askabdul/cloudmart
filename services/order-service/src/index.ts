@@ -7,6 +7,10 @@ import rateLimit from "express-rate-limit";
 import dotenv from "dotenv";
 import { PrismaClient } from "@prisma/client";
 import winston from "winston";
+import swaggerUi from "swagger-ui-express";
+import * as fs from "fs";
+import * as path from "path";
+import YAML from "yaml";
 
 // Import routes
 import orderRoutes from "./routes/orders";
@@ -61,6 +65,48 @@ class OrderService {
     this.setupMiddleware();
     this.setupRoutes();
     this.setupErrorHandling();
+  }
+
+  private setupSwaggerDocs(): void {
+    try {
+      // Load OpenAPI specification
+      const apiDocPath = path.join(__dirname, "../docs/api.yaml");
+
+      if (fs.existsSync(apiDocPath)) {
+        const apiDoc = fs.readFileSync(apiDocPath, "utf8");
+        const swaggerDocument = YAML.parse(apiDoc);
+
+        // Swagger UI options
+        const options = {
+          explorer: true,
+          swaggerOptions: {
+            persistAuthorization: true,
+            displayRequestDuration: true,
+            filter: true,
+            tagsSorter: "alpha",
+            operationsSorter: "alpha",
+          },
+          customCss: `
+            .swagger-ui .topbar { display: none }
+            .swagger-ui .scheme-container { background: #fafafa; padding: 15px 0; }
+          `,
+          customSiteTitle: "CloudMart Order API Documentation",
+        };
+
+        // Setup Swagger UI
+        this.app.use(
+          "/docs",
+          swaggerUi.serve,
+          swaggerUi.setup(swaggerDocument, options),
+        );
+
+        logger.info("✅ Swagger documentation available at /docs");
+      } else {
+        logger.warn("⚠️  API documentation file not found:", apiDocPath);
+      }
+    } catch (error) {
+      logger.error("❌ Failed to setup Swagger documentation:", error);
+    }
   }
 
   private setupMiddleware(): void {
@@ -159,6 +205,9 @@ class OrderService {
 
   public async start(): Promise<void> {
     try {
+      // Setup Swagger documentation
+      this.setupSwaggerDocs();
+
       // Test database connection if Prisma is available
       if (this.prisma) {
         try {
@@ -175,13 +224,15 @@ class OrderService {
       }
 
       const port = parseInt(process.env.PORT || "3004", 10);
+      const host = process.env.HOST || "localhost";
 
       this.app.listen(port, () => {
         logger.info("🚀 Order Service started successfully");
         logger.info(`📍 Server running on port ${port}`);
         logger.info(`🌍 Environment: ${process.env.NODE_ENV || "development"}`);
-        logger.info(`🔗 Health Check: http://localhost:${port}/health`);
-        logger.info(`📋 API Info: http://localhost:${port}/`);
+        logger.info(`🔗 Health Check: http://${host}:${port}/health`);
+        logger.info(`📋 API Info: http://${host}:${port}/`);
+        logger.info(`📚 API Docs: http://${host}:${port}/docs`);
         logger.info(`⏰ Started at: ${new Date().toISOString()}`);
         logger.info(
           `💾 Database: ${this.prisma ? "Connected" : "Not available"}`,

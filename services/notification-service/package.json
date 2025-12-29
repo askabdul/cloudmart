@@ -5,7 +5,7 @@
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",
-    "dev": "nodemon src/index.ts",
+    "dev": "nodemon -r tsconfig-paths/register --exec ts-node src/index.ts",
     "start": "node dist/index.js",
     "test": "jest",
     "test:watch": "jest --watch",
@@ -55,7 +55,8 @@
     "nodemailer": "^6.9.7",
     "twilio": "^4.19.3",
     "uuid": "^9.0.1",
-    "winston": "^3.11.0"
+    "winston": "^3.11.0",
+    "tsconfig-paths": "^4.2.0"
   },
   "devDependencies": {
     "@types/amqplib": "^0.10.4",

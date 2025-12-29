@@ -8,6 +8,10 @@ import dotenv from "dotenv";
 import Redis from "ioredis";
 import winston from "winston";
 import { v4 as uuidv4 } from "uuid";
+import swaggerUi from "swagger-ui-express";
+import * as fs from "fs";
+import * as path from "path";
+import YAML from "yaml";
 
 // Load environment variables
 dotenv.config();
@@ -429,6 +433,48 @@ class InventoryService {
     this.setupMiddleware();
     this.setupRoutes();
     this.setupErrorHandling();
+  }
+
+  private setupSwaggerDocs(): void {
+    try {
+      // Load OpenAPI specification
+      const apiDocPath = path.join(__dirname, "../docs/api.yaml");
+
+      if (fs.existsSync(apiDocPath)) {
+        const apiDoc = fs.readFileSync(apiDocPath, "utf8");
+        const swaggerDocument = YAML.parse(apiDoc);
+
+        // Swagger UI options
+        const options = {
+          explorer: true,
+          swaggerOptions: {
+            persistAuthorization: true,
+            displayRequestDuration: true,
+            filter: true,
+            tagsSorter: "alpha",
+            operationsSorter: "alpha",
+          },
+          customCss: `
+            .swagger-ui .topbar { display: none }
+            .swagger-ui .scheme-container { background: #fafafa; padding: 15px 0; }
+          `,
+          customSiteTitle: "CloudMart Inventory API Documentation",
+        };
+
+        // Setup Swagger UI
+        this.app.use(
+          "/docs",
+          swaggerUi.serve,
+          swaggerUi.setup(swaggerDocument, options),
+        );
+
+        logger.info("✅ Swagger documentation available at /docs");
+      } else {
+        logger.warn("⚠️  API documentation file not found:", apiDocPath);
+      }
+    } catch (error) {
+      logger.error("❌ Failed to setup Swagger documentation:", error);
+    }
   }
 
   private setupMiddleware(): void {
@@ -944,18 +990,22 @@ class InventoryService {
 
   public async start(): Promise<void> {
     try {
+      // Setup Swagger documentation
+      this.setupSwaggerDocs();
+
       // Connect to Redis
       await this.redis.connect();
-      logger.info("Connected to Redis");
 
-      const port = parseInt(process.env.PORT || "3006", 10);
+      const port = parseInt(process.env.PORT || "3003", 10);
+      const host = process.env.HOST || "localhost";
 
       this.app.listen(port, () => {
         logger.info("🚀 Inventory Service started successfully");
         logger.info(`📍 Server running on port ${port}`);
         logger.info(`🌍 Environment: ${process.env.NODE_ENV || "development"}`);
-        logger.info(`🔗 Health Check: http://localhost:${port}/health`);
-        logger.info(`📋 API Info: http://localhost:${port}/`);
+        logger.info(`🔗 Health Check: http://${host}:${port}/health`);
+        logger.info(`📋 API Info: http://${host}:${port}/`);
+        logger.info(`📚 API Docs: http://${host}:${port}/docs`);
         logger.info(`⏰ Started at: ${new Date().toISOString()}`);
         logger.info(
           `💾 Redis: ${this.redis.isConnected() ? "Connected" : "Disconnected"}`,

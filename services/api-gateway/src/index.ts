@@ -5,6 +5,9 @@ import morgan from "morgan";
 import compression from "compression";
 import rateLimit from "express-rate-limit";
 import { createProxyMiddleware } from "http-proxy-middleware";
+import swaggerUi from "swagger-ui-express";
+import YAML from "yamljs";
+import path from "path";
 import dotenv from "dotenv";
 
 // Load environment variables
@@ -79,6 +82,71 @@ class ApiGateway {
       });
     });
 
+    // API Documentation
+    if (process.env.NODE_ENV !== "production") {
+      try {
+        const swaggerDocument = YAML.load(
+          path.join(__dirname, "../docs/api.yaml"),
+        );
+        this.app.use(
+          "/api-docs",
+          swaggerUi.serve,
+          swaggerUi.setup(swaggerDocument, {
+            customSiteTitle: "CloudMart API Gateway Documentation",
+            customCss: `
+              .swagger-ui .topbar { display: none }
+              .swagger-ui .info .title { color: #2c3e50; }
+            `,
+            swaggerOptions: {
+              docExpansion: "none",
+              defaultModelsExpandDepth: -1,
+              displayRequestDuration: true,
+              filter: true,
+              showExtensions: true,
+              showCommonExtensions: true,
+            },
+          }),
+        );
+
+        // Proxy to individual service documentation
+        this.app.use(
+          "/docs/users",
+          createProxyMiddleware({
+            target: process.env.USER_SERVICE_URL || "http://localhost:3001",
+            changeOrigin: true,
+            pathRewrite: {
+              "^/docs/users": "/api-docs",
+            },
+          }),
+        );
+
+        this.app.use(
+          "/docs/payments",
+          createProxyMiddleware({
+            target: process.env.PAYMENT_SERVICE_URL || "http://localhost:3004",
+            changeOrigin: true,
+            pathRewrite: {
+              "^/docs/payments": "/api-docs",
+            },
+          }),
+        );
+
+        this.app.use(
+          "/docs/notifications",
+          createProxyMiddleware({
+            target:
+              process.env.NOTIFICATION_SERVICE_URL || "http://localhost:3007",
+            changeOrigin: true,
+            pathRewrite: {
+              "^/docs/notifications": "/api-docs",
+            },
+          }),
+        );
+      } catch (error) {
+        console.warn("Could not load API documentation:", error.message);
+      }
+    }
+
     // Root endpoint
     this.app.get("/", (req, res) => {
       res.json({
@@ -86,6 +154,8 @@ class ApiGateway {
         version: process.env.npm_package_version || "1.0.0",
         environment: process.env.NODE_ENV || "development",
         health: "/health",
+        documentation:
+          process.env.NODE_ENV !== "production" ? "/api-docs" : undefined,
         timestamp: new Date().toISOString(),
         endpoints: {
           auth: "/api/auth",
@@ -97,6 +167,15 @@ class ApiGateway {
           inventory: "/api/inventory",
           notifications: "/api/notifications",
         },
+        serviceDocumentation:
+          process.env.NODE_ENV !== "production"
+            ? {
+                gateway: "/api-docs",
+                userService: "/docs/users",
+                paymentService: "/docs/payments",
+                notificationService: "/docs/notifications",
+              }
+            : undefined,
       });
     });
 
@@ -381,6 +460,20 @@ class ApiGateway {
         console.log(`🌍 Environment: ${process.env.NODE_ENV || "development"}`);
         console.log(`🔗 Health Check: http://localhost:${port}/health`);
         console.log(`📋 API Info: http://localhost:${port}/`);
+        if (process.env.NODE_ENV !== "production") {
+          console.log(
+            `📚 API Documentation: http://localhost:${port}/api-docs`,
+          );
+          console.log(`📖 Service Docs:`);
+          console.log(`   - Gateway: http://localhost:${port}/api-docs`);
+          console.log(`   - User Service: http://localhost:${port}/docs/users`);
+          console.log(
+            `   - Payment Service: http://localhost:${port}/docs/payments`,
+          );
+          console.log(
+            `   - Notification Service: http://localhost:${port}/docs/notifications`,
+          );
+        }
         console.log(`⏰ Started at: ${new Date().toISOString()}`);
 
         // Log proxy configurations
