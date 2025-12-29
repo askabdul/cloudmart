@@ -1,0 +1,153 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model PaymentIntent {
+  id                    String        @id @default(uuid())
+  orderId               String
+  userId                String
+  amount                Float
+  currency              String        @default("usd")
+  status                PaymentStatus @default(PENDING)
+  stripePaymentIntentId String?       @unique
+  metadata              Json?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  // Relations
+  transactions Transaction[]
+  refunds      Refund[]
+
+  @@index([orderId])
+  @@index([userId])
+  @@index([status])
+  @@index([stripePaymentIntentId])
+  @@map("payment_intents")
+}
+
+model Transaction {
+  id              String            @id @default(uuid())
+  paymentIntentId String
+  stripeChargeId  String?           @unique
+  amount          Float
+  currency        String            @default("usd")
+  status          TransactionStatus @default(PENDING)
+  paymentMethod   String?
+  billingDetails  Json?
+  receiptUrl      String?
+  failureCode     String?
+  failureMessage  String?
+  processingFee   Float?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  // Relations
+  paymentIntent PaymentIntent @relation(fields: [paymentIntentId], references: [id], onDelete: Cascade)
+
+  @@index([paymentIntentId])
+  @@index([status])
+  @@index([stripeChargeId])
+  @@map("transactions")
+}
+
+model Refund {
+  id              String       @id @default(uuid())
+  paymentIntentId String
+  stripeRefundId  String?      @unique
+  amount          Float
+  currency        String       @default("usd")
+  reason          RefundReason @default(REQUESTED_BY_CUSTOMER)
+  status          RefundStatus @default(PENDING)
+  metadata        Json?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  // Relations
+  paymentIntent PaymentIntent @relation(fields: [paymentIntentId], references: [id], onDelete: Cascade)
+
+  @@index([paymentIntentId])
+  @@index([status])
+  @@index([stripeRefundId])
+  @@map("refunds")
+}
+
+model PaymentMethod {
+  id             String            @id @default(uuid())
+  userId         String
+  stripeMethodId String            @unique
+  type           PaymentMethodType
+  brand          String?
+  last4          String?
+  expMonth       Int?
+  expYear        Int?
+  isDefault      Boolean           @default(false)
+  billingDetails Json?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  @@index([userId])
+  @@index([stripeMethodId])
+  @@map("payment_methods")
+}
+
+model WebhookEvent {
+  id          String    @id @default(uuid())
+  stripeId    String    @unique
+  type        String
+  processed   Boolean   @default(false)
+  data        Json
+  createdAt   DateTime  @default(now())
+  processedAt DateTime?
+
+  @@index([type])
+  @@index([processed])
+  @@index([stripeId])
+  @@map("webhook_events")
+}
+
+enum PaymentStatus {
+  PENDING
+  REQUIRES_PAYMENT_METHOD
+  REQUIRES_CONFIRMATION
+  REQUIRES_ACTION
+  PROCESSING
+  SUCCEEDED
+  CANCELED
+  FAILED
+}
+
+enum TransactionStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+enum RefundStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  CANCELED
+}
+
+enum RefundReason {
+  DUPLICATE
+  FRAUDULENT
+  REQUESTED_BY_CUSTOMER
+  EXPIRED_UNCAPTURED_CHARGE
+}
+
+enum PaymentMethodType {
+  CARD
+  BANK_ACCOUNT
+  PAYPAL
+  APPLE_PAY
+  GOOGLE_PAY
+  OTHER
+}

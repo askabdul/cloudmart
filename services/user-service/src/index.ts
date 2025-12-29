@@ -275,13 +275,23 @@ class UserService {
       await redisClient.connect();
       logger.info("Connected to Redis");
 
-      // Connect to RabbitMQ
-      await rabbitmqClient.connect();
-      logger.info("Connected to RabbitMQ");
+      // Connect to RabbitMQ (graceful failure)
+      try {
+        await rabbitmqClient.connect();
+        logger.info("Connected to RabbitMQ");
 
-      // Setup RabbitMQ exchanges and queues
-      await rabbitmqClient.setupExchangesAndQueues();
-      logger.info("RabbitMQ exchanges and queues configured");
+        // Setup RabbitMQ exchanges and queues
+        await rabbitmqClient.setupExchangesAndQueues();
+        logger.info("RabbitMQ exchanges and queues configured");
+      } catch (error) {
+        logger.warn(
+          "Failed to connect to RabbitMQ - continuing without message queue",
+          {
+            error: error instanceof Error ? error.message : error,
+          },
+        );
+        logger.info("User service will operate without RabbitMQ functionality");
+      }
 
       // Start HTTP server
       this.server = this.app.listen(config.port, "0.0.0.0", () => {

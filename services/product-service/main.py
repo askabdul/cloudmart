@@ -48,6 +48,64 @@ class ProductCategory(str, Enum):
     SPORTS = "sports"
     BEAUTY = "beauty"
     FOOD = "food"
+
+
+class CartItem(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, arbitrary_types_allowed=True)
+
+    product_id: str = Field(alias="_id")
+    quantity: int = Field(ge=1)
+    price: float = Field(ge=0)
+    added_at: datetime = Field(default_factory=datetime.utcnow)
+
+
+class Cart(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, arbitrary_types_allowed=True)
+
+    id: Optional[PyObjectId] = Field(default=None, alias="_id")
+    user_id: str
+    items: List[CartItem] = Field(default_factory=list)
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    updated_at: datetime = Field(default_factory=datetime.utcnow)
+    total: float = Field(default=0.0, ge=0)
+
+
+class AddToCartRequest(BaseModel):
+    product_id: str
+    quantity: int = Field(ge=1, default=1)
+
+
+class UpdateCartItemRequest(BaseModel):
+    quantity: int = Field(ge=0)
+
+
+class CartItem(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, arbitrary_types_allowed=True)
+
+    product_id: str = Field(alias="_id")
+    quantity: int = Field(ge=1)
+    price: float = Field(ge=0)
+    added_at: datetime = Field(default_factory=datetime.utcnow)
+
+
+class Cart(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, arbitrary_types_allowed=True)
+
+    id: Optional[PyObjectId] = Field(default=None, alias="_id")
+    user_id: str
+    items: List[CartItem] = Field(default_factory=list)
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    updated_at: datetime = Field(default_factory=datetime.utcnow)
+    total: float = Field(default=0.0, ge=0)
+
+
+class AddToCartRequest(BaseModel):
+    product_id: str
+    quantity: int = Field(ge=1, default=1)
+
+
+class UpdateCartItemRequest(BaseModel):
+    quantity: int = Field(ge=0)
     TOYS = "toys"
     AUTOMOTIVE = "automotive"
     OTHER = "other"
