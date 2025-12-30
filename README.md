@@ -11,11 +11,11 @@ CloudMart demonstrates production-ready microservices architecture with event-dr
 | Service | Port | Technology | Database | Purpose |
 |---------|------|------------|----------|---------|
 | **API Gateway** | 3000 | TypeScript/Express | - | Request routing, authentication, rate limiting |
-| **User Service** | 3001 | TypeScript/Express/Prisma | PostgreSQL (`users`) | User management, authentication, profiles |
-| **Product Service** | 3002 | TypeScript/Express/Prisma | PostgreSQL (`products`) | Product catalog, search, categories |
-| **Order Service** | 3003 | TypeScript/Express/Prisma | PostgreSQL (`orders`) | Order processing, order history |
-| **Payment Service** | 3004 | TypeScript/Express/Prisma | PostgreSQL (`payments`) | Stripe payment processing, webhooks |
-| **Inventory Service** | 3005 | TypeScript/Express | Redis | Stock management, real-time inventory |
+| **User Service** | 3003 | TypeScript/Express/Prisma | PostgreSQL (`users`) | User management, authentication, profiles |
+| **Product Service** | 3002 | Python/FastAPI | MongoDB (`products`) | Product catalog, search, categories |
+| **Order Service** | 3004 | TypeScript/Express/Prisma | PostgreSQL (`orders`) | Order processing, order history |
+| **Payment Service** | 3005 | TypeScript/Express/Prisma | PostgreSQL (`payments`) | Stripe payment processing, webhooks |
+| **Inventory Service** | 3006 | TypeScript/Express | Redis | Stock management, real-time inventory |
 | **Notification Service** | 3007 | TypeScript/Express | RabbitMQ | Mailgun/Gmail email notifications, SMS |
 
 ### 🎯 Key Features & Patterns
@@ -38,7 +38,8 @@ CloudMart demonstrates production-ready microservices architecture with event-dr
 - **JWT Authentication** - Secure user authentication across services
 
 ### **Databases & Messaging**
-- **PostgreSQL** - Dedicated database per service (users, products, orders, payments)
+- **PostgreSQL** - Dedicated database per service (users, orders, payments)
+- **MongoDB** - Document database for product catalog
 - **Redis** - Real-time inventory management and caching
 - **RabbitMQ** - Asynchronous messaging between services
 - **Nodemailer** - Email delivery with Mailgun/Gmail support
@@ -176,7 +177,7 @@ npm run health:all
 ### Access Points
 - **API Gateway**: http://localhost:3000
 - **RabbitMQ Management**: http://localhost:15672 (admin/admin123)
-- **Individual Services**: Ports 3001-3005, 3007
+- **Individual Services**: User(3003), Product(3002), Order(3004), Payment(3005), Inventory(3006), Notification(3007)
 
 ### Monitoring Access Points
 - **Grafana Dashboards**: http://localhost:3001 (admin/cloudmart123)
