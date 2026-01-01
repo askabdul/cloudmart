@@ -1,0 +1,1194 @@
+openapi: 3.0.3
+info:
+  title: CloudMart Payment Service API
+  description: |
+    CloudMart Payment Service provides secure payment processing using Stripe integration.
+
+    ## Features
+    - Stripe payment processing
+    - Payment intent creation and confirmation
+    - Webhook handling for payment events
+    - Refund and partial refund processing
+    - Payment method management
+    - Transaction history and reporting
+    - Multi-currency support
+    - 3D Secure authentication support
+
+    ## Security
+    This service integrates with Stripe for secure payment processing. All sensitive payment data
+    is handled by Stripe's secure infrastructure, ensuring PCI compliance.
+
+    ## Webhooks
+    The service handles Stripe webhooks to keep payment status synchronized:
+    - `payment_intent.succeeded`
+    - `payment_intent.payment_failed`
+    - `payment_intent.requires_action`
+    - `charge.dispute.created`
+
+    ## Authentication
+    Most endpoints require JWT authentication. Include the token in the Authorization header:
+    ```
+    Authorization: Bearer <your-jwt-token>
+    ```
+
+    ## Base URL
+    - Development: `http://localhost:3004`
+    - Production: `https://api.cloudmart.com/payments`
+
+  version: 1.0.0
+  contact:
+    name: CloudMart Payment Support
+    email: payments@cloudmart.com
+    url: https://cloudmart.com/support/payments
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: http://localhost:3004
+    description: Development server
+  - url: https://api.cloudmart.com/payments
+    description: Production server
+
+paths:
+  /health:
+    get:
+      tags:
+        - Health
+      summary: Health check endpoint
+      description: Returns the health status of the Payment Service and Stripe connectivity
+      operationId: getHealth
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "healthy"
+                  timestamp:
+                    type: string
+                    format: date-time
+                  uptime:
+                    type: number
+                    example: 3600.123
+                  version:
+                    type: string
+                    example: "1.0.0"
+                  dependencies:
+                    type: object
+                    properties:
+                      database:
+                        type: string
+                        example: "connected"
+                      stripe:
+                        type: string
+                        example: "connected"
+                      rabbitmq:
+                        type: string
+                        example: "connected"
+
+  /:
+    get:
+      tags:
+        - Service Info
+      summary: Get service information
+      description: Returns basic information about the Payment Service
+      operationId: getServiceInfo
+      responses:
+        '200':
+          description: Service information
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: "payment-service"
+                  version:
+                    type: string
+                    example: "1.0.0"
+                  environment:
+                    type: string
+                    example: "development"
+                  stripeVersion:
+                    type: string
+                    example: "2023-10-16"
+                  supportedCurrencies:
+                    type: array
+                    items:
+                      type: string
+                    example: ["usd", "eur", "gbp"]
+
+  /api/v1/payments/intent:
+    post:
+      tags:
+        - Payment Intents
+      summary: Create payment intent
+      description: Creates a new Stripe payment intent for order processing
+      operationId: createPaymentIntent
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - orderId
+                - amount
+                - currency
+              properties:
+                orderId:
+                  type: string
+                  format: uuid
+                  example: "123e4567-e89b-12d3-a456-426614174000"
+                  description: "Order ID to associate with payment"
+                amount:
+                  type: integer
+                  example: 199999
+                  description: "Amount in cents (e.g., 199999 = $1999.99)"
+                currency:
+                  type: string
+                  example: "usd"
+                  description: "Three-letter ISO currency code"
+                paymentMethodTypes:
+                  type: array
+                  items:
+                    type: string
+                  example: ["card"]
+                  description: "Supported payment method types"
+                captureMethod:
+                  type: string
+                  enum: ["automatic", "manual"]
+                  default: "automatic"
+                  example: "automatic"
+                confirmationMethod:
+                  type: string
+                  enum: ["automatic", "manual"]
+                  default: "automatic"
+                  example: "automatic"
+                metadata:
+                  type: object
+                  example:
+                    orderId: "123e4567-e89b-12d3-a456-426614174000"
+                    userId: "456e7890-f12a-34b5-c678-901234567890"
+      responses:
+        '201':
+          description: Payment intent created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  paymentIntent:
+                    $ref: '#/components/schemas/PaymentIntent'
+                  clientSecret:
+                    type: string
+                    example: "pi_3OKcQD2eZvKYlo2C0123456789_secret_abc123"
+                    description: "Client secret for frontend payment confirmation"
+        '400':
+          description: Invalid request data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Payment already exists for order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/payments/intent/{paymentIntentId}/confirm:
+    post:
+      tags:
+        - Payment Intents
+      summary: Confirm payment intent
+      description: Confirms a payment intent with payment method
+      operationId: confirmPaymentIntent
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: paymentIntentId
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "pi_3OKcQD2eZvKYlo2C0123456789"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - paymentMethodId
+              properties:
+                paymentMethodId:
+                  type: string
+                  example: "pm_1OKcQD2eZvKYlo2C0987654321"
+                  description: "Stripe payment method ID"
+                returnUrl:
+                  type: string
+                  format: uri
+                  example: "https://cloudmart.com/order/confirmation"
+                  description: "URL to redirect user after 3D Secure authentication"
+      responses:
+        '200':
+          description: Payment intent confirmed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  paymentIntent:
+                    $ref: '#/components/schemas/PaymentIntent'
+                  status:
+                    type: string
+                    enum: ["succeeded", "requires_action", "requires_confirmation", "processing"]
+                    example: "succeeded"
+                  nextAction:
+                    type: object
+                    description: "Required for 3D Secure or other authentication flows"
+                    properties:
+                      type:
+                        type: string
+                        example: "use_stripe_sdk"
+                      redirectToUrl:
+                        type: object
+                        properties:
+                          url:
+                            type: string
+                            format: uri
+        '400':
+          description: Invalid payment method or confirmation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentError'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Payment intent not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/payments/intent/{paymentIntentId}:
+    get:
+      tags:
+        - Payment Intents
+      summary: Get payment intent
+      description: Retrieves a payment intent by ID
+      operationId: getPaymentIntent
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: paymentIntentId
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "pi_3OKcQD2eZvKYlo2C0123456789"
+      responses:
+        '200':
+          description: Payment intent retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentIntent'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Payment intent not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    patch:
+      tags:
+        - Payment Intents
+      summary: Update payment intent
+      description: Updates a payment intent (before confirmation)
+      operationId: updatePaymentIntent
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: paymentIntentId
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "pi_3OKcQD2eZvKYlo2C0123456789"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                amount:
+                  type: integer
+                  example: 199999
+                  description: "New amount in cents"
+                metadata:
+                  type: object
+                  example:
+                    customerNote: "Rush order"
+      responses:
+        '200':
+          description: Payment intent updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentIntent'
+        '400':
+          description: Cannot update confirmed payment intent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Payment intent not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/payments/intent/{paymentIntentId}/cancel:
+    post:
+      tags:
+        - Payment Intents
+      summary: Cancel payment intent
+      description: Cancels a payment intent before confirmation
+      operationId: cancelPaymentIntent
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: paymentIntentId
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "pi_3OKcQD2eZvKYlo2C0123456789"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+                  enum: ["duplicate", "fraudulent", "requested_by_customer", "abandoned"]
+                  example: "requested_by_customer"
+      responses:
+        '200':
+          description: Payment intent cancelled
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  paymentIntent:
+                    $ref: '#/components/schemas/PaymentIntent'
+                  message:
+                    type: string
+                    example: "Payment intent cancelled successfully"
+        '400':
+          description: Cannot cancel confirmed payment intent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Payment intent not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/payments:
+    get:
+      tags:
+        - Payments
+      summary: List user payments
+      description: Returns paginated list of payments for authenticated user
+      operationId: getUserPayments
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          example: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          example: 20
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: ["succeeded", "processing", "requires_action", "canceled", "failed"]
+          example: "succeeded"
+        - name: orderId
+          in: query
+          schema:
+            type: string
+            format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        - name: startDate
+          in: query
+          schema:
+            type: string
+            format: date
+          example: "2023-01-01"
+        - name: endDate
+          in: query
+          schema:
+            type: string
+            format: date
+          example: "2023-12-31"
+      responses:
+        '200':
+          description: Payments retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  payments:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Payment'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+                  summary:
+                    type: object
+                    properties:
+                      totalAmount:
+                        type: integer
+                        example: 999999
+                      successfulPayments:
+                        type: integer
+                        example: 15
+                      failedPayments:
+                        type: integer
+                        example: 2
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/payments/{paymentId}:
+    get:
+      tags:
+        - Payments
+      summary: Get payment details
+      description: Returns detailed payment information
+      operationId: getPayment
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: paymentId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+      responses:
+        '200':
+          description: Payment retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentDetail'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Payment not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/payments/{paymentId}/refund:
+    post:
+      tags:
+        - Refunds
+      summary: Create refund
+      description: Creates a full or partial refund for a successful payment
+      operationId: createRefund
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: paymentId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                amount:
+                  type: integer
+                  example: 99999
+                  description: "Refund amount in cents (omit for full refund)"
+                reason:
+                  type: string
+                  enum: ["duplicate", "fraudulent", "requested_by_customer"]
+                  example: "requested_by_customer"
+                  description: "Reason for refund"
+                metadata:
+                  type: object
+                  example:
+                    orderId: "123e4567-e89b-12d3-a456-426614174000"
+                    refundReason: "Customer changed mind"
+      responses:
+        '200':
+          description: Refund created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  refund:
+                    $ref: '#/components/schemas/Refund'
+                  message:
+                    type: string
+                    example: "Refund processed successfully"
+        '400':
+          description: Invalid refund request or insufficient funds
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Payment not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/refunds/{refundId}:
+    get:
+      tags:
+        - Refunds
+      summary: Get refund details
+      description: Returns detailed refund information
+      operationId: getRefund
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: refundId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+      responses:
+        '200':
+          description: Refund retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Refund'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Refund not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/payment-methods:
+    get:
+      tags:
+        - Payment Methods
+      summary: List user payment methods
+      description: Returns saved payment methods for authenticated user
+      operationId: getUserPaymentMethods
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Payment methods retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  paymentMethods:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PaymentMethod'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    post:
+      tags:
+        - Payment Methods
+      summary: Save payment method
+      description: Saves a new payment method for future use
+      operationId: savePaymentMethod
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - paymentMethodId
+              properties:
+                paymentMethodId:
+                  type: string
+                  example: "pm_1OKcQD2eZvKYlo2C0987654321"
+                  description: "Stripe payment method ID"
+                isDefault:
+                  type: boolean
+                  example: false
+                  description: "Set as default payment method"
+      responses:
+        '201':
+          description: Payment method saved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  paymentMethod:
+                    $ref: '#/components/schemas/PaymentMethod'
+                  message:
+                    type: string
+                    example: "Payment method saved successfully"
+        '400':
+          description: Invalid payment method
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/payment-methods/{paymentMethodId}:
+    delete:
+      tags:
+        - Payment Methods
+      summary: Remove payment method
+      description: Removes a saved payment method
+      operationId: removePaymentMethod
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: paymentMethodId
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "pm_1OKcQD2eZvKYlo2C0987654321"
+      responses:
+        '200':
+          description: Payment method removed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Payment method removed successfully"
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Payment method not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /webhooks/stripe:
+    post:
+      tags:
+        - Webhooks
+      summary: Stripe webhook endpoint
+      description: Handles Stripe webhook events for payment status updates
+      operationId: handleStripeWebhook
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id:
+                  type: string
+                  example: "evt_1OKcQD2eZvKYlo2C0123456789"
+                object:
+                  type: string
+                  example: "event"
+                type:
+                  type: string
+                  example: "payment_intent.succeeded"
+                data:
+                  type: object
+      responses:
+        '200':
+          description: Webhook processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  received:
+                    type: boolean
+                    example: true
+        '400':
+          description: Invalid webhook signature or payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/admin/payments:
+    get:
+      tags:
+        - Admin
+      summary: List all payments (admin)
+      description: Returns paginated list of all payments (admin only)
+      operationId: getAllPayments
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: userId
+          in: query
+          schema:
+            type: string
+            format: uuid
+          description: "Filter by user ID"
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: ["succeeded", "processing", "requires_action", "canceled", "failed"]
+        - name: startDate
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: endDate
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Payments retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  payments:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PaymentDetail'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+                  analytics:
+                    type: object
+                    properties:
+                      totalRevenue:
+                        type: integer
+                        example: 999999999
+                      totalTransactions:
+                        type: integer
+                        example: 10000
+                      successRate:
+                        type: number
+                        example: 0.95
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    PaymentIntent:
+      type: object
+      properties:
+        id:
+          type: string
+          example: "pi_3OKcQD2eZvKYlo2C0123456789"
+        amount:
+          type: integer
+          example: 199999
+          description: "Amount in cents"
+        currency:
+          type: string
+          example: "usd"
+        status:
+          type: string
+          enum: ["requires_payment_method", "requires_confirmation", "requires_action", "processing", "succeeded", "canceled"]
+          example: "requires_payment_method"
+        orderId:
+          type: string
+          format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        clientSecret:
+          type: string
+          example: "pi_3OKcQD2eZvKYlo2C0123456789_secret_abc123"
+        createdAt:
+          type: string
+          format: date-time
+          example: "2023-01-15T10:30:00Z"
+        metadata:
+          type: object
+
+    Payment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        orderId:
+          type: string
+          format: uuid
+          example: "456e7890-f12a-34b5-c678-901234567890"
+        userId:
+          type: string
+          format: uuid
+          example: "789f0123-45a6-78b9-c012-345678901234"
+        amount:
+          type: integer
+          example: 199999
+          description: "Amount in cents"
+        currency:
+          type: string
+          example: "usd"
+        status:
+          type: string
+          enum: ["succeeded", "processing", "requires_action", "canceled", "failed"]
+          example: "succeeded"
+        paymentMethod:
+          type: string
+          example: "card"
+        stripePaymentIntentId:
+          type: string
+          example: "pi_3OKcQD2eZvKYlo2C0123456789"
+        createdAt:
+          type: string
+          format: date-time
+          example: "2023-01-15T10:30:00Z"
+        updatedAt:
+          type: string
+          format: date-time
+          example: "2023-01-15T10:30:00Z"
+
+    PaymentDetail:
+      allOf:
+        - $ref: '#/components/schemas/Payment'
+        - type: object
+          properties:
+            paymentMethodDetails:
+              type: object
+              properties:
+                type:
+                  type: string
+                  example: "card"
+                card:
+                  type: object
+                  properties:
+                    brand:
+                      type: string
+                      example: "visa"
+                    last4:
+                      type: string
+                      example: "4242"
+                    expMonth:
+                      type: integer
+                      example: 12
+                    expYear:
+                      type: integer
+                      example: 2025
+            refunds:
+              type: array
+              items:
+                $ref: '#/components/schemas/Refund'
+            fees:
+              type: object
+              properties:
+                stripeFee:
+                  type: integer
+                  example: 609
+                  description: "Stripe fee in cents"
+                applicationFee:
+                  type: integer
+                  example: 0
+                  description: "Application fee in cents"
+            metadata:
+              type: object
+
+    PaymentMethod:
+      type: object
+      properties:
+        id:
+          type: string
+          example: "pm_1OKcQD2eZvKYlo2C0987654321"
+        type:
+          type: string
+          example: "card"
+        card:
+          type: object
+          properties:
+            brand:
+              type: string
+              example: "visa"
+            last4:
+              type: string
+              example: "4242"
+            expMonth:
+              type: integer
+              example: 12
+            expYear:
+              type: integer
+              example: 2025
+        isDefault:
+          type: boolean
+          example: false
+        createdAt:
+          type: string
+          format: date-time
+          example: "2023-01-15T10:30:00Z"
+
+    Refund:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        paymentId:
+          type: string
+          format: uuid
+          example: "456e7890-f12a-34b5-c678-901234567890"
+        amount:
+          type: integer
+          example: 99999
+          description: "Refund amount in cents"
+        currency:
+          type: string
+          example: "usd"
+        status:
+          type: string
+          enum: ["pending", "succeeded", "failed", "canceled"]
+          example: "succeeded"
+        reason:
+          type: string
+          enum: ["duplicate", "fraudulent", "requested_by_customer"]
+          example: "requested_by_customer"
+        stripeRefundId:
+          type: string
+          example: "re_3OKcQD2eZvKYlo2C0123456789"
+        createdAt:
+          type: string
+          format: date-time
+          example: "2023-01-15T10:30:00Z"
+        metadata:
+          type: object
+
+    Pagination:
+      type: object
+      properties:
+        page:
+          type: integer
+          example: 1
+        limit:
+          type: integer
+          example: 20
+        total:
+          type: integer
+          example: 150
+        pages:
+          type: integer
+          example: 8
+
+    PaymentError:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Payment failed"
+        message:
+          type: string
+          example: "Your card was declined"
+        code:
+          type: string
+          example: "card_declined"
+        declineCode:
+          type: string
+          example: "insufficient_funds"
+        stripeError:
+          type: object
+          properties:
+            type:
+              type: string
+              example: "card_error"
+            code:
+              type: string
+              example: "card_declined"
+            message:
+              type: string
+              example: "Your card was declined."
+            param:
+              type: string
+              example: "payment_method"
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Bad Request"
+        message:
+          type: string
+          example: "Invalid payment data"
+        code:
+          type: string
+          example: "VALIDATION_ERROR"
+        timestamp:
+          type: string
+          format: date-time
+          example: "2023-01-15T10:30:00Z"
+        path:
+          type: string
+          example: "/api/v1/payments/intent"
+
+tags:
+  - name: Health
+    description: Service health and monitoring
+  - name: Service Info
+    description: Payment service information
+  - name: Payment Intents
+    description: Stripe payment intent management
+  - name: Payments
+    description: Payment history and details
+  - name: Refunds
+    description: Refund processing and management
+  - name: Payment Methods
+    description: Saved payment method management
+  - name: Webhooks
+    description: Stripe webhook handling
+  - name: Admin
+    description: Administrative payment operations
+
+externalDocs:
+  description: Stripe API Documentation
+  url: https://stripe.com/docs/api

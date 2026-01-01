@@ -1,0 +1,145 @@
+apiVersion: 1
+
+providers:
+  # CloudMart System Overview Dashboard
+  - name: 'CloudMart System Overview'
+    orgId: 1
+    folder: 'CloudMart Monitoring'
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 10
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/provisioning/dashboards/system-overview.json
+
+  # CloudMart Microservices Dashboard
+  - name: 'CloudMart Microservices'
+    orgId: 1
+    folder: 'CloudMart Monitoring'
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 10
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/provisioning/dashboards/microservices.json
+
+  # CloudMart Infrastructure Dashboard
+  - name: 'CloudMart Infrastructure'
+    orgId: 1
+    folder: 'CloudMart Monitoring'
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 10
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/provisioning/dashboards/infrastructure.json
+
+  # CloudMart Business Metrics Dashboard
+  - name: 'CloudMart Business Metrics'
+    orgId: 1
+    folder: 'CloudMart Monitoring'
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 10
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/provisioning/dashboards/business-metrics.json
+
+  # CloudMart API Gateway Dashboard
+  - name: 'CloudMart API Gateway'
+    orgId: 1
+    folder: 'CloudMart Monitoring'
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 10
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/provisioning/dashboards/api-gateway.json
+
+  # CloudMart Database Performance Dashboard
+  - name: 'CloudMart Database Performance'
+    orgId: 1
+    folder: 'CloudMart Monitoring'
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 10
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/provisioning/dashboards/database-performance.json
+
+  # CloudMart Payment Processing Dashboard
+  - name: 'CloudMart Payment Processing'
+    orgId: 1
+    folder: 'CloudMart Monitoring'
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 10
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/provisioning/dashboards/payment-processing.json
+
+  # CloudMart Error Tracking Dashboard
+  - name: 'CloudMart Error Tracking'
+    orgId: 1
+    folder: 'CloudMart Monitoring'
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 10
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/provisioning/dashboards/error-tracking.json
+
+  # Node Exporter Full Dashboard (System Metrics)
+  - name: 'Node Exporter Full'
+    orgId: 1
+    folder: 'System Monitoring'
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 10
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/provisioning/dashboards/node-exporter-full.json
+
+  # Docker Container Monitoring
+  - name: 'Docker Container Monitoring'
+    orgId: 1
+    folder: 'System Monitoring'
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 10
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/provisioning/dashboards/docker-containers.json
+
+  # PostgreSQL Database Overview
+  - name: 'PostgreSQL Database Overview'
+    orgId: 1
+    folder: 'Database Monitoring'
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 10
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/provisioning/dashboards/postgresql-overview.json
+
+  # Redis Overview Dashboard
+  - name: 'Redis Overview'
+    orgId: 1
+    folder: 'Database Monitoring'
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 10
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/provisioning/dashboards/redis-overview.json
+
+  # RabbitMQ Overview Dashboard
+  - name: 'RabbitMQ Overview'
+    orgId: 1
+    folder: 'Messaging Monitoring'
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 10
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/provisioning/dashboards/rabbitmq-overview.json

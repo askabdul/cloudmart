@@ -1,0 +1,1400 @@
+openapi: 3.0.3
+info:
+  title: CloudMart API Gateway
+  description: |
+    CloudMart API Gateway serves as the main entry point for all CloudMart microservices.
+
+    ## Features
+    - Request routing to microservices
+    - Authentication and authorization
+    - Rate limiting and throttling
+    - Request/response logging
+    - Cross-cutting concerns (CORS, security headers)
+    - Load balancing and circuit breaking
+    - API versioning and deprecation management
+
+    ## Architecture
+    The API Gateway routes requests to the following services:
+    - **User Service** (3001): Authentication, user management
+    - **Product Service** (3002): Product catalog, search
+    - **Order Service** (3003): Order processing, history
+    - **Payment Service** (3004): Payment processing, Stripe integration
+    - **Inventory Service** (3005): Stock management, reservations
+    - **Notification Service** (3007): Email, SMS notifications
+
+    ## Authentication
+    Most endpoints require JWT authentication. Include the token in the Authorization header:
+    ```
+    Authorization: Bearer <your-jwt-token>
+    ```
+
+    ## Rate Limiting
+    - **General endpoints**: 100 requests per 15 minutes per IP
+    - **Auth endpoints**: 10 requests per 15 minutes per IP
+    - **Search endpoints**: 50 requests per minute per user
+
+    ## Base URL
+    - Development: `http://localhost:3000`
+    - Production: `https://api.cloudmart.com`
+
+  version: 1.0.0
+  contact:
+    name: CloudMart API Support
+    email: api-support@cloudmart.com
+    url: https://cloudmart.com/support
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: http://localhost:3000
+    description: Development server
+  - url: https://api.cloudmart.com
+    description: Production server
+
+paths:
+  /health:
+    get:
+      tags:
+        - Health
+      summary: Gateway health check
+      description: Returns the health status of the API Gateway and downstream services
+      operationId: getGatewayHealth
+      responses:
+        '200':
+          description: Gateway and services are healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "healthy"
+                  gateway:
+                    type: object
+                    properties:
+                      status:
+                        type: string
+                        example: "healthy"
+                      uptime:
+                        type: number
+                        example: 3600.123
+                      version:
+                        type: string
+                        example: "1.0.0"
+                  services:
+                    type: object
+                    properties:
+                      user-service:
+                        type: object
+                        properties:
+                          status:
+                            type: string
+                            example: "healthy"
+                          responseTime:
+                            type: number
+                            example: 45.2
+                      product-service:
+                        $ref: '#/components/schemas/ServiceHealth'
+                      order-service:
+                        $ref: '#/components/schemas/ServiceHealth'
+                      payment-service:
+                        $ref: '#/components/schemas/ServiceHealth'
+                      inventory-service:
+                        $ref: '#/components/schemas/ServiceHealth'
+                      notification-service:
+                        $ref: '#/components/schemas/ServiceHealth'
+        '503':
+          description: Gateway or critical services are unhealthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /metrics:
+    get:
+      tags:
+        - Monitoring
+      summary: Prometheus metrics
+      description: Returns metrics in Prometheus format for monitoring
+      operationId: getMetrics
+      responses:
+        '200':
+          description: Metrics data
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: |
+                  # HELP http_requests_total Total number of HTTP requests
+                  # TYPE http_requests_total counter
+                  http_requests_total{method="GET",status="200"} 1024
+
+  /:
+    get:
+      tags:
+        - Service Info
+      summary: API Gateway information
+      description: Returns information about the API Gateway and available services
+      operationId: getGatewayInfo
+      responses:
+        '200':
+          description: Gateway information
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  name:
+                    type: string
+                    example: "CloudMart API Gateway"
+                  version:
+                    type: string
+                    example: "1.0.0"
+                  environment:
+                    type: string
+                    example: "development"
+                  services:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name:
+                          type: string
+                          example: "user-service"
+                        version:
+                          type: string
+                          example: "1.0.0"
+                        baseUrl:
+                          type: string
+                          example: "/api/users"
+                        documentation:
+                          type: string
+                          example: "/api/users/api-docs"
+                  documentation:
+                    type: string
+                    example: "/api-docs"
+                  rateLimit:
+                    type: object
+                    properties:
+                      general:
+                        type: string
+                        example: "100 requests per 15 minutes"
+                      auth:
+                        type: string
+                        example: "10 requests per 15 minutes"
+
+  # Authentication Endpoints (Proxied to User Service)
+  /api/auth/register:
+    post:
+      tags:
+        - Authentication
+      summary: Register a new user
+      description: Creates a new user account (proxied to User Service)
+      operationId: registerUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: User successfully registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          description: Invalid input data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Email already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RateLimitError'
+
+  /api/auth/login:
+    post:
+      tags:
+        - Authentication
+      summary: User login
+      description: Authenticates user and returns JWT tokens (proxied to User Service)
+      operationId: loginUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RateLimitError'
+
+  /api/auth/refresh:
+    post:
+      tags:
+        - Authentication
+      summary: Refresh access token
+      description: Uses refresh token to get new access token (proxied to User Service)
+      operationId: refreshToken
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - refreshToken
+              properties:
+                refreshToken:
+                  type: string
+                  example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+      responses:
+        '200':
+          description: Token refreshed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '401':
+          description: Invalid refresh token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/auth/logout:
+    post:
+      tags:
+        - Authentication
+      summary: User logout
+      description: Invalidates user session (proxied to User Service)
+      operationId: logoutUser
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Logout successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Logout successful"
+
+  # User Management Endpoints
+  /api/users/profile:
+    get:
+      tags:
+        - Users
+      summary: Get user profile
+      description: Returns authenticated user's profile (proxied to User Service)
+      operationId: getUserProfile
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: User profile retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    put:
+      tags:
+        - Users
+      summary: Update user profile
+      description: Updates authenticated user's profile (proxied to User Service)
+      operationId: updateUserProfile
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileUpdateRequest'
+      responses:
+        '200':
+          description: Profile updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+        '400':
+          description: Invalid input data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  # Product Endpoints
+  /api/products:
+    get:
+      tags:
+        - Products
+      summary: List products
+      description: Returns paginated list of products with search and filtering (proxied to Product Service)
+      operationId: listProducts
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          example: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          example: 20
+        - name: search
+          in: query
+          schema:
+            type: string
+          example: "laptop"
+          description: "Search products by name or description"
+        - name: category
+          in: query
+          schema:
+            type: string
+          example: "electronics"
+        - name: minPrice
+          in: query
+          schema:
+            type: number
+            minimum: 0
+          example: 100.00
+        - name: maxPrice
+          in: query
+          schema:
+            type: number
+            minimum: 0
+          example: 1000.00
+        - name: sortBy
+          in: query
+          schema:
+            type: string
+            enum: [name, price, createdAt, popularity, rating]
+            default: createdAt
+          example: "price"
+        - name: sortOrder
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+          example: "asc"
+      responses:
+        '200':
+          description: Products retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  products:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Product'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+                  filters:
+                    $ref: '#/components/schemas/ProductFilters'
+        '400':
+          description: Invalid query parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    post:
+      tags:
+        - Products
+      summary: Create product
+      description: Creates a new product (admin only, proxied to Product Service)
+      operationId: createProduct
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductCreateRequest'
+      responses:
+        '201':
+          description: Product created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          description: Invalid product data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/products/{productId}:
+    get:
+      tags:
+        - Products
+      summary: Get product by ID
+      description: Returns detailed product information (proxied to Product Service)
+      operationId: getProduct
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+      responses:
+        '200':
+          description: Product retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductDetail'
+        '404':
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  # Order Endpoints
+  /api/orders:
+    get:
+      tags:
+        - Orders
+      summary: Get user orders
+      description: Returns authenticated user's orders (proxied to Order Service)
+      operationId: getUserOrders
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [PENDING, CONFIRMED, PROCESSING, SHIPPED, DELIVERED, CANCELLED]
+          example: "CONFIRMED"
+      responses:
+        '200':
+          description: Orders retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  orders:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Order'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    post:
+      tags:
+        - Orders
+      summary: Create order
+      description: Creates a new order (proxied to Order Service)
+      operationId: createOrder
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderCreateRequest'
+      responses:
+        '201':
+          description: Order created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '400':
+          description: Invalid order data or insufficient inventory
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/orders/{orderId}:
+    get:
+      tags:
+        - Orders
+      summary: Get order by ID
+      description: Returns detailed order information (proxied to Order Service)
+      operationId: getOrder
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+      responses:
+        '200':
+          description: Order retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderDetail'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Order not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  # Payment Endpoints
+  /api/payments/process:
+    post:
+      tags:
+        - Payments
+      summary: Process payment
+      description: Processes payment for an order using Stripe (proxied to Payment Service)
+      operationId: processPayment
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentRequest'
+      responses:
+        '200':
+          description: Payment processed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentResponse'
+        '400':
+          description: Invalid payment data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '402':
+          description: Payment failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentError'
+
+  /api/payments/{paymentId}:
+    get:
+      tags:
+        - Payments
+      summary: Get payment details
+      description: Returns payment information (proxied to Payment Service)
+      operationId: getPayment
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: paymentId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+      responses:
+        '200':
+          description: Payment retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Payment not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  # Inventory Endpoints
+  /api/inventory/{productId}:
+    get:
+      tags:
+        - Inventory
+      summary: Get product inventory
+      description: Returns current stock level for a product (proxied to Inventory Service)
+      operationId: getProductInventory
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+      responses:
+        '200':
+          description: Inventory retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryStatus'
+        '404':
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/inventory/reserve:
+    post:
+      tags:
+        - Inventory
+      summary: Reserve inventory
+      description: Temporarily reserves inventory for order processing (proxied to Inventory Service)
+      operationId: reserveInventory
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryReservation'
+      responses:
+        '200':
+          description: Inventory reserved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  reservationId:
+                    type: string
+                    format: uuid
+                    example: "123e4567-e89b-12d3-a456-426614174000"
+                  expiresAt:
+                    type: string
+                    format: date-time
+                    example: "2023-01-15T10:45:00Z"
+        '400':
+          description: Insufficient inventory
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: "JWT token obtained from login endpoint"
+
+  schemas:
+    ServiceHealth:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [healthy, unhealthy, degraded]
+          example: "healthy"
+        responseTime:
+          type: number
+          example: 45.2
+          description: "Response time in milliseconds"
+        lastCheck:
+          type: string
+          format: date-time
+          example: "2023-01-15T10:30:00Z"
+
+    RegisterRequest:
+      type: object
+      required:
+        - email
+        - password
+        - firstName
+        - lastName
+      properties:
+        email:
+          type: string
+          format: email
+          example: "john.doe@example.com"
+        password:
+          type: string
+          minLength: 8
+          example: "SecurePassword123!"
+        firstName:
+          type: string
+          example: "John"
+        lastName:
+          type: string
+          example: "Doe"
+        phone:
+          type: string
+          example: "+1234567890"
+        acceptTerms:
+          type: boolean
+          example: true
+
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          example: "john.doe@example.com"
+        password:
+          type: string
+          example: "SecurePassword123!"
+        rememberMe:
+          type: boolean
+          example: false
+
+    AuthResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          example: "Authentication successful"
+        user:
+          $ref: '#/components/schemas/User'
+        tokens:
+          $ref: '#/components/schemas/TokenPair'
+
+    TokenResponse:
+      type: object
+      properties:
+        tokens:
+          $ref: '#/components/schemas/TokenPair'
+
+    TokenPair:
+      type: object
+      properties:
+        accessToken:
+          type: string
+          example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        refreshToken:
+          type: string
+          example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        expiresIn:
+          type: integer
+          example: 3600
+
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        email:
+          type: string
+          format: email
+          example: "john.doe@example.com"
+        firstName:
+          type: string
+          example: "John"
+        lastName:
+          type: string
+          example: "Doe"
+        role:
+          type: string
+          enum: [USER, ADMIN, MODERATOR]
+          example: "USER"
+        status:
+          type: string
+          enum: [ACTIVE, INACTIVE, SUSPENDED]
+          example: "ACTIVE"
+        createdAt:
+          type: string
+          format: date-time
+          example: "2023-01-15T10:30:00Z"
+
+    UserProfile:
+      allOf:
+        - $ref: '#/components/schemas/User'
+        - type: object
+          properties:
+            phone:
+              type: string
+              example: "+1234567890"
+            dateOfBirth:
+              type: string
+              format: date
+              example: "1990-01-15"
+            preferences:
+              type: object
+              properties:
+                newsletter:
+                  type: boolean
+                  example: true
+                notifications:
+                  type: boolean
+                  example: true
+
+    ProfileUpdateRequest:
+      type: object
+      properties:
+        firstName:
+          type: string
+          example: "John"
+        lastName:
+          type: string
+          example: "Doe"
+        phone:
+          type: string
+          example: "+1234567890"
+        dateOfBirth:
+          type: string
+          format: date
+          example: "1990-01-15"
+
+    Product:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        name:
+          type: string
+          example: "MacBook Pro 14-inch"
+        description:
+          type: string
+          example: "Powerful laptop for professionals"
+        price:
+          type: number
+          example: 1999.99
+        category:
+          type: string
+          example: "Electronics"
+        brand:
+          type: string
+          example: "Apple"
+        imageUrl:
+          type: string
+          format: uri
+          example: "https://cloudmart.com/images/macbook-pro.jpg"
+        inStock:
+          type: boolean
+          example: true
+        rating:
+          type: number
+          example: 4.5
+        reviewCount:
+          type: integer
+          example: 127
+
+    ProductDetail:
+      allOf:
+        - $ref: '#/components/schemas/Product'
+        - type: object
+          properties:
+            specifications:
+              type: object
+              example:
+                processor: "M2 Pro"
+                memory: "16GB"
+                storage: "512GB SSD"
+            images:
+              type: array
+              items:
+                type: string
+                format: uri
+              example: ["https://cloudmart.com/images/macbook-1.jpg"]
+            variants:
+              type: array
+              items:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  name:
+                    type: string
+                  price:
+                    type: number
+
+    ProductCreateRequest:
+      type: object
+      required:
+        - name
+        - description
+        - price
+        - categoryId
+      properties:
+        name:
+          type: string
+          example: "MacBook Pro 14-inch"
+        description:
+          type: string
+          example: "Powerful laptop for professionals"
+        price:
+          type: number
+          example: 1999.99
+        categoryId:
+          type: string
+          format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        brand:
+          type: string
+          example: "Apple"
+        specifications:
+          type: object
+
+    ProductFilters:
+      type: object
+      properties:
+        categories:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+              count:
+                type: integer
+        priceRange:
+          type: object
+          properties:
+            min:
+              type: number
+            max:
+              type: number
+        brands:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              count:
+                type: integer
+
+    Order:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        status:
+          type: string
+          enum: [PENDING, CONFIRMED, PROCESSING, SHIPPED, DELIVERED, CANCELLED]
+          example: "CONFIRMED"
+        total:
+          type: number
+          example: 2199.99
+        itemCount:
+          type: integer
+          example: 2
+        createdAt:
+          type: string
+          format: date-time
+          example: "2023-01-15T10:30:00Z"
+        estimatedDelivery:
+          type: string
+          format: date
+          example: "2023-01-20"
+
+    OrderDetail:
+      allOf:
+        - $ref: '#/components/schemas/Order'
+        - type: object
+          properties:
+            items:
+              type: array
+              items:
+                type: object
+                properties:
+                  productId:
+                    type: string
+                    format: uuid
+                  name:
+                    type: string
+                  quantity:
+                    type: integer
+                  price:
+                    type: number
+                  total:
+                    type: number
+            shippingAddress:
+              type: object
+              properties:
+                firstName:
+                  type: string
+                lastName:
+                  type: string
+                addressLine1:
+                  type: string
+                city:
+                  type: string
+                state:
+                  type: string
+                postalCode:
+                  type: string
+                country:
+                  type: string
+
+    OrderCreateRequest:
+      type: object
+      required:
+        - items
+        - shippingAddressId
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required:
+              - productId
+              - quantity
+            properties:
+              productId:
+                type: string
+                format: uuid
+              quantity:
+                type: integer
+                minimum: 1
+        shippingAddressId:
+          type: string
+          format: uuid
+        notes:
+          type: string
+          maxLength: 500
+
+    PaymentRequest:
+      type: object
+      required:
+        - orderId
+        - amount
+        - paymentMethodId
+      properties:
+        orderId:
+          type: string
+          format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        amount:
+          type: number
+          example: 2199.99
+        paymentMethodId:
+          type: string
+          example: "pm_1234567890"
+          description: "Stripe payment method ID"
+
+    PaymentResponse:
+      type: object
+      properties:
+        paymentId:
+          type: string
+          format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        status:
+          type: string
+          enum: [SUCCESS, FAILED, PENDING, REQUIRES_ACTION]
+          example: "SUCCESS"
+        amount:
+          type: number
+          example: 2199.99
+        clientSecret:
+          type: string
+          example: "pi_1234567890_secret_abc123"
+          description: "Required for 3D Secure or other authentication flows"
+
+    Payment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        orderId:
+          type: string
+          format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        amount:
+          type: number
+          example: 2199.99
+        status:
+          type: string
+          enum: [SUCCESS, FAILED, PENDING, REFUNDED]
+          example: "SUCCESS"
+        paymentMethod:
+          type: string
+          example: "card"
+        stripePaymentIntentId:
+          type: string
+          example: "pi_1234567890"
+        createdAt:
+          type: string
+          format: date-time
+          example: "2023-01-15T10:30:00Z"
+
+    PaymentError:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Payment failed"
+        code:
+          type: string
+          example: "card_declined"
+        message:
+          type: string
+          example: "Your card was declined"
+        declineCode:
+          type: string
+          example: "insufficient_funds"
+
+    InventoryStatus:
+      type: object
+      properties:
+        productId:
+          type: string
+          format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        available:
+          type: integer
+          example: 25
+        reserved:
+          type: integer
+          example: 5
+        total:
+          type: integer
+          example: 30
+        lowStockThreshold:
+          type: integer
+          example: 10
+        isLowStock:
+          type: boolean
+          example: false
+
+    InventoryReservation:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required:
+              - productId
+              - quantity
+            properties:
+              productId:
+                type: string
+                format: uuid
+              quantity:
+                type: integer
+                minimum: 1
+        reservationDuration:
+          type: integer
+          example: 900
+          description: "Reservation duration in seconds (default: 15 minutes)"
+
+    Pagination:
+      type: object
+      properties:
+        page:
+          type: integer
+          example: 1
+        limit:
+          type: integer
+          example: 20
+        total:
+          type: integer
+          example: 150
+        pages:
+          type: integer
+          example: 8
+
+    RateLimitError:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Rate limit exceeded"
+        message:
+          type: string
+          example: "Too many requests from this IP"
+        retryAfter:
+          type: integer
+          example: 900
+          description: "Seconds until rate limit resets"
+        limit:
+          type: integer
+          example: 100
+        remaining:
+          type: integer
+          example: 0
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Bad Request"
+        message:
+          type: string
+          example: "Invalid input data"
+        code:
+          type: string
+          example: "VALIDATION_ERROR"
+        timestamp:
+          type: string
+          format: date-time
+          example: "2023-01-15T10:30:00Z"
+        path:
+          type: string
+          example: "/api/auth/login"
+
+tags:
+  - name: Health
+    description: Service health and monitoring endpoints
+  - name: Monitoring
+    description: Metrics and monitoring endpoints
+  - name: Service Info
+    description: API Gateway information and service discovery
+  - name: Authentication
+    description: User authentication and session management
+  - name: Users
+    description: User profile and account management
+  - name: Products
+    description: Product catalog and search
+  - name: Orders
+    description: Order management and processing
+  - name: Payments
+    description: Payment processing and transactions
+  - name: Inventory
+    description: Stock management and reservations
+
+externalDocs:
+  description: CloudMart Documentation
+  url: https://docs.cloudmart.com

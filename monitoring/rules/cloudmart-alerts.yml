@@ -1,0 +1,330 @@
+groups:
+  - name: cloudmart.service.alerts
+    rules:
+      # Service Health Alerts
+      - alert: CloudMartServiceDown
+        expr: up{job=~"api-gateway|user-service|product-service|order-service|payment-service|inventory-service|notification-service"} == 0
+        for: 30s
+        labels:
+          severity: critical
+          team: platform
+          service: "{{ $labels.job }}"
+        annotations:
+          summary: "CloudMart service {{ $labels.job }} is down"
+          description: "CloudMart service {{ $labels.job }} on {{ $labels.instance }} has been down for more than 30 seconds."
+          runbook: "https://docs.cloudmart.com/runbooks/service-down"
+
+      - alert: CloudMartServiceHighLatency
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{job=~"api-gateway|user-service|product-service|order-service|payment-service|inventory-service|notification-service"}[5m])) > 2
+        for: 2m
+        labels:
+          severity: warning
+          team: platform
+          service: "{{ $labels.job }}"
+        annotations:
+          summary: "CloudMart service {{ $labels.job }} high latency"
+          description: "CloudMart service {{ $labels.job }} 95th percentile latency is {{ $value }}s for more than 2 minutes."
+
+      - alert: CloudMartServiceHighErrorRate
+        expr: rate(http_requests_total{job=~"api-gateway|user-service|product-service|order-service|payment-service|inventory-service|notification-service",status=~"5.."}[5m]) / rate(http_requests_total{job=~"api-gateway|user-service|product-service|order-service|payment-service|inventory-service|notification-service"}[5m]) > 0.1
+        for: 5m
+        labels:
+          severity: critical
+          team: platform
+          service: "{{ $labels.job }}"
+        annotations:
+          summary: "CloudMart service {{ $labels.job }} high error rate"
+          description: "CloudMart service {{ $labels.job }} has error rate of {{ $value | humanizePercentage }} for more than 5 minutes."
+
+  - name: cloudmart.infrastructure.alerts
+    rules:
+      # Database Alerts
+      - alert: PostgreSQLDown
+        expr: up{job="postgres-exporter"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          team: platform
+          component: database
+        annotations:
+          summary: "PostgreSQL database is down"
+          description: "PostgreSQL database has been down for more than 1 minute."
+
+      - alert: PostgreSQLHighConnections
+        expr: pg_stat_database_numbackends / pg_settings_max_connections * 100 > 80
+        for: 5m
+        labels:
+          severity: warning
+          team: platform
+          component: database
+        annotations:
+          summary: "PostgreSQL high connection usage"
+          description: "PostgreSQL connection usage is {{ $value }}% for more than 5 minutes."
+
+      - alert: PostgreSQLSlowQueries
+        expr: rate(pg_stat_database_tup_returned[5m]) / rate(pg_stat_database_tup_fetched[5m]) < 0.1
+        for: 10m
+        labels:
+          severity: warning
+          team: platform
+          component: database
+        annotations:
+          summary: "PostgreSQL slow queries detected"
+          description: "PostgreSQL query efficiency is low ({{ $value | humanizePercentage }}) for more than 10 minutes."
+
+      # Redis Alerts
+      - alert: RedisDown
+        expr: up{job="redis-exporter"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          team: platform
+          component: cache
+        annotations:
+          summary: "Redis is down"
+          description: "Redis has been down for more than 1 minute."
+
+      - alert: RedisHighMemoryUsage
+        expr: redis_memory_used_bytes / redis_memory_max_bytes * 100 > 90
+        for: 5m
+        labels:
+          severity: critical
+          team: platform
+          component: cache
+        annotations:
+          summary: "Redis high memory usage"
+          description: "Redis memory usage is {{ $value }}% for more than 5 minutes."
+
+      - alert: RedisHighConnections
+        expr: redis_connected_clients > 100
+        for: 5m
+        labels:
+          severity: warning
+          team: platform
+          component: cache
+        annotations:
+          summary: "Redis high connection count"
+          description: "Redis has {{ $value }} connected clients for more than 5 minutes."
+
+      # RabbitMQ Alerts
+      - alert: RabbitMQDown
+        expr: up{job="rabbitmq-exporter"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          team: platform
+          component: messaging
+        annotations:
+          summary: "RabbitMQ is down"
+          description: "RabbitMQ has been down for more than 1 minute."
+
+      - alert: RabbitMQHighQueueLength
+        expr: rabbitmq_queue_messages > 1000
+        for: 5m
+        labels:
+          severity: warning
+          team: platform
+          component: messaging
+        annotations:
+          summary: "RabbitMQ high queue length"
+          description: "RabbitMQ queue {{ $labels.queue }} has {{ $value }} messages for more than 5 minutes."
+
+      - alert: RabbitMQNoConsumers
+        expr: rabbitmq_queue_consumers == 0 and rabbitmq_queue_messages > 0
+        for: 2m
+        labels:
+          severity: critical
+          team: platform
+          component: messaging
+        annotations:
+          summary: "RabbitMQ queue has no consumers"
+          description: "RabbitMQ queue {{ $labels.queue }} has {{ $labels.messages }} messages but no consumers for more than 2 minutes."
+
+  - name: cloudmart.business.alerts
+    rules:
+      # Payment Service Alerts
+      - alert: CloudMartPaymentFailureRateHigh
+        expr: rate(payment_transactions_total{status="failed"}[5m]) / rate(payment_transactions_total[5m]) > 0.05
+        for: 3m
+        labels:
+          severity: critical
+          team: business
+          service: payment
+        annotations:
+          summary: "CloudMart payment failure rate is high"
+          description: "Payment failure rate is {{ $value | humanizePercentage }} for more than 3 minutes."
+
+      - alert: CloudMartOrderProcessingDelay
+        expr: histogram_quantile(0.95, rate(order_processing_duration_seconds_bucket[5m])) > 30
+        for: 5m
+        labels:
+          severity: warning
+          team: business
+          service: order
+        annotations:
+          summary: "CloudMart order processing is slow"
+          description: "95th percentile order processing time is {{ $value }}s for more than 5 minutes."
+
+      - alert: CloudMartInventoryLow
+        expr: inventory_stock_level < inventory_reorder_level
+        for: 1m
+        labels:
+          severity: warning
+          team: business
+          service: inventory
+        annotations:
+          summary: "CloudMart inventory low for product {{ $labels.product_id }}"
+          description: "Product {{ $labels.product_id }} stock level ({{ $value }}) is below reorder level."
+
+      - alert: CloudMartNotificationFailureRate
+        expr: rate(notification_send_total{status="failed"}[5m]) / rate(notification_send_total[5m]) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+          team: platform
+          service: notification
+        annotations:
+          summary: "CloudMart notification failure rate is high"
+          description: "Notification failure rate is {{ $value | humanizePercentage }} for more than 5 minutes."
+
+  - name: cloudmart.system.alerts
+    rules:
+      # System Resource Alerts
+      - alert: CloudMartHighCPUUsage
+        expr: 100 - (avg by(instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        for: 5m
+        labels:
+          severity: warning
+          team: platform
+          component: system
+        annotations:
+          summary: "CloudMart high CPU usage on {{ $labels.instance }}"
+          description: "CPU usage is {{ $value }}% on {{ $labels.instance }} for more than 5 minutes."
+
+      - alert: CloudMartHighMemoryUsage
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 90
+        for: 5m
+        labels:
+          severity: critical
+          team: platform
+          component: system
+        annotations:
+          summary: "CloudMart high memory usage on {{ $labels.instance }}"
+          description: "Memory usage is {{ $value }}% on {{ $labels.instance }} for more than 5 minutes."
+
+      - alert: CloudMartHighDiskUsage
+        expr: (1 - (node_filesystem_avail_bytes / node_filesystem_size_bytes)) * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+          team: platform
+          component: system
+        annotations:
+          summary: "CloudMart high disk usage on {{ $labels.instance }}"
+          description: "Disk usage is {{ $value }}% on {{ $labels.instance }} {{ $labels.mountpoint }} for more than 5 minutes."
+
+      - alert: CloudMartDiskSpaceCritical
+        expr: (1 - (node_filesystem_avail_bytes / node_filesystem_size_bytes)) * 100 > 95
+        for: 2m
+        labels:
+          severity: critical
+          team: platform
+          component: system
+        annotations:
+          summary: "CloudMart critical disk usage on {{ $labels.instance }}"
+          description: "Disk usage is {{ $value }}% on {{ $labels.instance }} {{ $labels.mountpoint }}. Immediate action required."
+
+      # Docker Container Alerts
+      - alert: CloudMartContainerHighMemory
+        expr: (container_memory_usage_bytes / container_spec_memory_limit_bytes) * 100 > 90
+        for: 5m
+        labels:
+          severity: warning
+          team: platform
+          component: container
+        annotations:
+          summary: "CloudMart container {{ $labels.container_label_com_docker_compose_service }} high memory usage"
+          description: "Container memory usage is {{ $value }}% for more than 5 minutes."
+
+      - alert: CloudMartContainerHighCPU
+        expr: (rate(container_cpu_usage_seconds_total[5m]) * 100) > 80
+        for: 5m
+        labels:
+          severity: warning
+          team: platform
+          component: container
+        annotations:
+          summary: "CloudMart container {{ $labels.container_label_com_docker_compose_service }} high CPU usage"
+          description: "Container CPU usage is {{ $value }}% for more than 5 minutes."
+
+      - alert: CloudMartContainerRestarting
+        expr: increase(container_restart_count[5m]) > 0
+        for: 0m
+        labels:
+          severity: warning
+          team: platform
+          component: container
+        annotations:
+          summary: "CloudMart container {{ $labels.container_label_com_docker_compose_service }} restarted"
+          description: "Container has restarted {{ $value }} times in the last 5 minutes."
+
+  - name: cloudmart.security.alerts
+    rules:
+      # Security Alerts
+      - alert: CloudMartUnauthorizedAccess
+        expr: rate(http_requests_total{status="401"}[5m]) > 5
+        for: 2m
+        labels:
+          severity: warning
+          team: security
+          service: "{{ $labels.job }}"
+        annotations:
+          summary: "CloudMart unauthorized access attempts on {{ $labels.job }}"
+          description: "High rate of 401 responses ({{ $value }}/sec) detected on {{ $labels.job }} for more than 2 minutes."
+
+      - alert: CloudMartSuspiciousActivity
+        expr: rate(http_requests_total{status="403"}[5m]) > 10
+        for: 1m
+        labels:
+          severity: critical
+          team: security
+          service: "{{ $labels.job }}"
+        annotations:
+          summary: "CloudMart suspicious activity detected on {{ $labels.job }}"
+          description: "High rate of 403 responses ({{ $value }}/sec) detected on {{ $labels.job }}. Possible attack in progress."
+
+      - alert: CloudMartRateLimitExceeded
+        expr: rate(http_requests_total{status="429"}[5m]) > 20
+        for: 5m
+        labels:
+          severity: warning
+          team: platform
+          service: "{{ $labels.job }}"
+        annotations:
+          summary: "CloudMart rate limit frequently exceeded on {{ $labels.job }}"
+          description: "Rate limit exceeded {{ $value }} times per second on {{ $labels.job }} for more than 5 minutes."
+
+  - name: cloudmart.sla.alerts
+    rules:
+      # SLA Alerts
+      - alert: CloudMartSLAViolation
+        expr: (rate(http_requests_total{status=~"2.."}[5m]) / rate(http_requests_total[5m])) < 0.999
+        for: 5m
+        labels:
+          severity: critical
+          team: platform
+          service: "{{ $labels.job }}"
+        annotations:
+          summary: "CloudMart SLA violation on {{ $labels.job }}"
+          description: "Service availability is {{ $value | humanizePercentage }} on {{ $labels.job }}, below 99.9% SLA."
+
+      - alert: CloudMartResponseTimesSLA
+        expr: histogram_quantile(0.99, rate(http_request_duration_seconds_bucket[5m])) > 5
+        for: 10m
+        labels:
+          severity: warning
+          team: platform
+          service: "{{ $labels.job }}"
+        annotations:
+          summary: "CloudMart response time SLA violation on {{ $labels.job }}"
+          description: "99th percentile response time is {{ $value }}s on {{ $labels.job }}, above 5s SLA threshold."

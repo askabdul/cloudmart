@@ -21,7 +21,7 @@ import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
 import { requestLogger } from "./middleware/requestLogger";
 import { securityMiddleware } from "./middleware/security";
 import { validationMiddleware } from "./middleware/validation";
-import { metricsMiddleware } from "./middleware/metrics";
+import { metricsMiddleware, register } from "./middleware/metrics";
 
 // Routes
 import { healthRoutes } from "./routes/health";
@@ -197,6 +197,18 @@ class UserService {
   private setupRoutes(): void {
     // Health check and monitoring
     this.app.use("/health", healthRoutes);
+
+    // Metrics endpoint
+    if (config.monitoring.metrics.enabled) {
+      this.app.get(config.monitoring.metrics.path, async (req, res) => {
+        try {
+          res.set("Content-Type", register.contentType);
+          res.end(await register.metrics());
+        } catch (error) {
+          res.status(500).end(error);
+        }
+      });
+    }
 
     // API documentation
     if (config.env !== "production") {

@@ -1,0 +1,196 @@
+global:
+  smtp_smarthost: "mailhog:1025"
+  smtp_from: "alertmanager@cloudmart.com"
+  smtp_require_tls: false
+  resolve_timeout: 5m
+
+templates:
+  - "/etc/alertmanager/templates/*.tmpl"
+
+route:
+  group_by: ["alertname", "cluster", "service"]
+  group_wait: 10s
+  group_interval: 10s
+  repeat_interval: 1h
+  receiver: "web.hook"
+  routes:
+    - match:
+        severity: critical
+      receiver: "critical-alerts"
+      group_wait: 5s
+      repeat_interval: 30m
+    - match:
+        severity: warning
+      receiver: "warning-alerts"
+      group_wait: 30s
+      repeat_interval: 2h
+    - match:
+        team: security
+      receiver: "security-alerts"
+      group_wait: 0s
+      repeat_interval: 15m
+    - match:
+        team: business
+      receiver: "business-alerts"
+      group_wait: 1m
+      repeat_interval: 1h
+    - match_re:
+        service: .*-service
+      receiver: "service-alerts"
+      group_wait: 30s
+      repeat_interval: 1h
+
+receivers:
+  - name: "web.hook"
+    webhook_configs:
+      - url: "http://localhost:5001/webhook"
+        send_resolved: true
+        http_config:
+          basic_auth:
+            username: "webhook_user"
+            password: "webhook_password"
+
+  - name: "critical-alerts"
+    email_configs:
+      - to: "ops-critical@cloudmart.com"
+        subject: "🚨 CRITICAL: CloudMart Alert - {{ .GroupLabels.alertname }}"
+        body: |
+          Alert: {{ .GroupLabels.alertname }}
+          Severity: {{ .GroupLabels.severity }}
+          Service: {{ .GroupLabels.service }}
+
+          {{ range .Alerts }}
+          Summary: {{ .Annotations.summary }}
+          Description: {{ .Annotations.description }}
+          {{ if .Annotations.runbook }}Runbook: {{ .Annotations.runbook }}{{ end }}
+
+          Labels:
+          {{ range .Labels.SortedPairs }}  {{ .Name }}: {{ .Value }}
+          {{ end }}
+
+          Started: {{ .StartsAt.Format "2006-01-02 15:04:05 UTC" }}
+          {{ if .EndsAt }}Ended: {{ .EndsAt.Format "2006-01-02 15:04:05 UTC" }}{{ end }}
+          {{ end }}
+
+          CloudMart Monitoring System
+        html: |
+          <h2>🚨 CRITICAL ALERT</h2>
+          <p><strong>Alert:</strong> {{ .GroupLabels.alertname }}</p>
+          <p><strong>Severity:</strong> <span style="color: red;">{{ .GroupLabels.severity }}</span></p>
+          <p><strong>Service:</strong> {{ .GroupLabels.service }}</p>
+
+          {{ range .Alerts }}
+          <div style="border: 1px solid #red; padding: 10px; margin: 10px 0; background-color: #ffe6e6;">
+            <h3>{{ .Annotations.summary }}</h3>
+            <p>{{ .Annotations.description }}</p>
+            {{ if .Annotations.runbook }}<p><a href="{{ .Annotations.runbook }}">📖 Runbook</a></p>{{ end }}
+
+            <h4>Labels:</h4>
+            <ul>
+            {{ range .Labels.SortedPairs }}
+              <li><strong>{{ .Name }}:</strong> {{ .Value }}</li>
+            {{ end }}
+            </ul>
+
+            <p><strong>Started:</strong> {{ .StartsAt.Format "2006-01-02 15:04:05 UTC" }}</p>
+            {{ if .EndsAt }}<p><strong>Resolved:</strong> {{ .EndsAt.Format "2006-01-02 15:04:05 UTC" }}</p>{{ end }}
+          </div>
+          {{ end }}
+    webhook_configs:
+      - url: "http://localhost:3007/api/alerts/critical"
+        send_resolved: true
+
+  - name: "warning-alerts"
+    email_configs:
+      - to: "ops-warning@cloudmart.com"
+        subject: "⚠️ WARNING: CloudMart Alert - {{ .GroupLabels.alertname }}"
+        body: |
+          Alert: {{ .GroupLabels.alertname }}
+          Severity: {{ .GroupLabels.severity }}
+          Service: {{ .GroupLabels.service }}
+
+          {{ range .Alerts }}
+          Summary: {{ .Annotations.summary }}
+          Description: {{ .Annotations.description }}
+
+          Started: {{ .StartsAt.Format "2006-01-02 15:04:05 UTC" }}
+          {{ if .EndsAt }}Resolved: {{ .EndsAt.Format "2006-01-02 15:04:05 UTC" }}{{ end }}
+          {{ end }}
+
+  - name: "security-alerts"
+    email_configs:
+      - to: "security@cloudmart.com"
+        subject: "🔒 SECURITY ALERT: {{ .GroupLabels.alertname }}"
+        body: |
+          SECURITY ALERT DETECTED
+
+          Alert: {{ .GroupLabels.alertname }}
+          Service: {{ .GroupLabels.service }}
+
+          {{ range .Alerts }}
+          Summary: {{ .Annotations.summary }}
+          Description: {{ .Annotations.description }}
+
+          IMMEDIATE ATTENTION REQUIRED
+
+          Started: {{ .StartsAt.Format "2006-01-02 15:04:05 UTC" }}
+          {{ end }}
+    webhook_configs:
+      - url: "http://localhost:3007/api/alerts/security"
+        send_resolved: true
+
+  - name: "business-alerts"
+    email_configs:
+      - to: "business@cloudmart.com"
+        subject: "💼 Business Alert: {{ .GroupLabels.alertname }}"
+        body: |
+          Business Impact Alert
+
+          Alert: {{ .GroupLabels.alertname }}
+          Service: {{ .GroupLabels.service }}
+
+          {{ range .Alerts }}
+          Summary: {{ .Annotations.summary }}
+          Description: {{ .Annotations.description }}
+
+          Business Impact: This alert may affect customer experience or revenue.
+
+          Started: {{ .StartsAt.Format "2006-01-02 15:04:05 UTC" }}
+          {{ end }}
+
+  - name: "service-alerts"
+    email_configs:
+      - to: "platform@cloudmart.com"
+        subject: "🔧 Service Alert: {{ .GroupLabels.service }} - {{ .GroupLabels.alertname }}"
+        body: |
+          Service Alert
+
+          Service: {{ .GroupLabels.service }}
+          Alert: {{ .GroupLabels.alertname }}
+
+          {{ range .Alerts }}
+          Summary: {{ .Annotations.summary }}
+          Description: {{ .Annotations.description }}
+
+          Started: {{ .StartsAt.Format "2006-01-02 15:04:05 UTC" }}
+          {{ if .EndsAt }}Resolved: {{ .EndsAt.Format "2006-01-02 15:04:05 UTC" }}{{ end }}
+          {{ end }}
+
+inhibit_rules:
+  - source_match:
+      severity: "critical"
+    target_match:
+      severity: "warning"
+    equal: ["alertname", "service", "instance"]
+
+  - source_match:
+      alertname: "CloudMartServiceDown"
+    target_match_re:
+      alertname: "CloudMartService.*"
+    equal: ["service", "instance"]
+
+  - source_match:
+      severity: "critical"
+    target_match:
+      severity: "warning"
+    equal: ["cluster", "service"]

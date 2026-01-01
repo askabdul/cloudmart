@@ -1,0 +1,1340 @@
+openapi: 3.0.3
+info:
+  title: CloudMart Notification Service API
+  description: |
+    CloudMart Notification Service provides comprehensive notification delivery across multiple channels.
+
+    ## Features
+    - Email notifications with multiple provider support (Mailgun, Gmail, SendGrid)
+    - SMS notifications via Twilio integration
+    - Push notifications for mobile apps
+    - Template-based messaging system
+    - RabbitMQ integration for event-driven notifications
+    - Rate limiting and delivery tracking
+    - Webhook notifications for external systems
+    - Notification preferences and opt-out management
+
+    ## Supported Channels
+    - **Email**: Mailgun (recommended), Gmail SMTP, SendGrid
+    - **SMS**: Twilio integration
+    - **Push**: Firebase Cloud Messaging (FCM), Apple Push Notification Service (APNS)
+    - **Webhook**: HTTP POST notifications to external systems
+
+    ## Event-Driven Architecture
+    The service listens for events via RabbitMQ:
+    - User registration events → Welcome emails
+    - Order confirmation events → Order confirmation emails/SMS
+    - Payment events → Payment receipt notifications
+    - Shipping events → Delivery notifications
+
+    ## Authentication
+    Most endpoints require JWT authentication. Include the token in the Authorization header:
+    ```
+    Authorization: Bearer <your-jwt-token>
+    ```
+
+    ## Base URL
+    - Development: `http://localhost:3007`
+    - Production: `https://api.cloudmart.com/notifications`
+
+  version: 1.0.0
+  contact:
+    name: CloudMart Notification Support
+    email: notifications@cloudmart.com
+    url: https://cloudmart.com/support/notifications
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: http://localhost:3007
+    description: Development server
+  - url: https://api.cloudmart.com/notifications
+    description: Production server
+
+paths:
+  /health:
+    get:
+      tags:
+        - Health
+      summary: Health check endpoint
+      description: Returns the health status of the Notification Service and its dependencies
+      operationId: getHealth
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "healthy"
+                  timestamp:
+                    type: string
+                    format: date-time
+                  uptime:
+                    type: number
+                    example: 3600.123
+                  version:
+                    type: string
+                    example: "1.0.0"
+                  dependencies:
+                    type: object
+                    properties:
+                      rabbitmq:
+                        type: string
+                        example: "connected"
+                      email:
+                        type: object
+                        properties:
+                          status:
+                            type: string
+                            example: "connected"
+                          provider:
+                            type: string
+                            example: "mailgun"
+                          rateLimit:
+                            type: object
+                            properties:
+                              remaining:
+                                type: integer
+                                example: 95
+                              resetTime:
+                                type: string
+                                format: date-time
+                      sms:
+                        type: object
+                        properties:
+                          status:
+                            type: string
+                            example: "connected"
+                          provider:
+                            type: string
+                            example: "twilio"
+
+  /:
+    get:
+      tags:
+        - Service Info
+      summary: Get service information
+      description: Returns basic information about the Notification Service
+      operationId: getServiceInfo
+      responses:
+        '200':
+          description: Service information
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: "notification-service"
+                  version:
+                    type: string
+                    example: "1.0.0"
+                  environment:
+                    type: string
+                    example: "development"
+                  supportedChannels:
+                    type: array
+                    items:
+                      type: string
+                    example: ["email", "sms", "push", "webhook"]
+                  providers:
+                    type: object
+                    properties:
+                      email:
+                        type: array
+                        items:
+                          type: string
+                        example: ["mailgun", "gmail", "sendgrid"]
+                      sms:
+                        type: array
+                        items:
+                          type: string
+                        example: ["twilio"]
+
+  /api/v1/notifications/email:
+    post:
+      tags:
+        - Email
+      summary: Send email notification
+      description: Sends an email notification immediately
+      operationId: sendEmail
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailNotificationRequest'
+      responses:
+        '200':
+          description: Email sent successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationResponse'
+        '400':
+          description: Invalid email data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RateLimitError'
+        '503':
+          description: Email service unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/notifications/email/batch:
+    post:
+      tags:
+        - Email
+      summary: Send batch email notifications
+      description: Sends multiple email notifications in a batch
+      operationId: sendBatchEmails
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - emails
+              properties:
+                emails:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/EmailNotificationRequest'
+                  maxItems: 100
+                  description: "Maximum 100 emails per batch"
+      responses:
+        '200':
+          description: Batch emails processed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  batchId:
+                    type: string
+                    format: uuid
+                    example: "123e4567-e89b-12d3-a456-426614174000"
+                  totalEmails:
+                    type: integer
+                    example: 50
+                  results:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/NotificationResponse'
+                  summary:
+                    type: object
+                    properties:
+                      successful:
+                        type: integer
+                        example: 48
+                      failed:
+                        type: integer
+                        example: 2
+        '400':
+          description: Invalid batch data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/notifications/sms:
+    post:
+      tags:
+        - SMS
+      summary: Send SMS notification
+      description: Sends an SMS notification via Twilio
+      operationId: sendSMS
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SMSNotificationRequest'
+      responses:
+        '200':
+          description: SMS sent successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationResponse'
+        '400':
+          description: Invalid SMS data or phone number
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '402':
+          description: Insufficient Twilio credits
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RateLimitError'
+
+  /api/v1/notifications/push:
+    post:
+      tags:
+        - Push
+      summary: Send push notification
+      description: Sends a push notification to mobile devices via FCM/APNS
+      operationId: sendPushNotification
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PushNotificationRequest'
+      responses:
+        '200':
+          description: Push notification sent successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationResponse'
+        '400':
+          description: Invalid push notification data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/notifications/webhook:
+    post:
+      tags:
+        - Webhook
+      summary: Send webhook notification
+      description: Sends an HTTP POST notification to external webhook URL
+      operationId: sendWebhook
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebhookNotificationRequest'
+      responses:
+        '200':
+          description: Webhook sent successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationResponse'
+        '400':
+          description: Invalid webhook data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/notifications/{notificationId}/status:
+    get:
+      tags:
+        - Tracking
+      summary: Get notification status
+      description: Returns the delivery status of a specific notification
+      operationId: getNotificationStatus
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: notificationId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+      responses:
+        '200':
+          description: Notification status retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationStatus'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Notification not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/notifications/history:
+    get:
+      tags:
+        - Tracking
+      summary: Get notification history
+      description: Returns paginated list of notifications for authenticated user
+      operationId: getNotificationHistory
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          example: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          example: 20
+        - name: channel
+          in: query
+          schema:
+            type: string
+            enum: [email, sms, push, webhook]
+          example: "email"
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [sent, delivered, failed, bounced, opened, clicked]
+          example: "delivered"
+        - name: startDate
+          in: query
+          schema:
+            type: string
+            format: date
+          example: "2023-01-01"
+        - name: endDate
+          in: query
+          schema:
+            type: string
+            format: date
+          example: "2023-12-31"
+      responses:
+        '200':
+          description: Notification history retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  notifications:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/NotificationHistory'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+                  summary:
+                    type: object
+                    properties:
+                      totalSent:
+                        type: integer
+                        example: 150
+                      deliveryRate:
+                        type: number
+                        example: 0.95
+                      openRate:
+                        type: number
+                        example: 0.35
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/templates:
+    get:
+      tags:
+        - Templates
+      summary: List notification templates
+      description: Returns available notification templates
+      operationId: getTemplates
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: channel
+          in: query
+          schema:
+            type: string
+            enum: [email, sms, push]
+          example: "email"
+        - name: category
+          in: query
+          schema:
+            type: string
+          example: "transactional"
+      responses:
+        '200':
+          description: Templates retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  templates:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/NotificationTemplate'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    post:
+      tags:
+        - Templates
+      summary: Create notification template
+      description: Creates a new notification template (admin only)
+      operationId: createTemplate
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplateCreateRequest'
+      responses:
+        '201':
+          description: Template created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationTemplate'
+        '400':
+          description: Invalid template data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/templates/{templateId}:
+    get:
+      tags:
+        - Templates
+      summary: Get template by ID
+      description: Returns a specific notification template
+      operationId: getTemplate
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: templateId
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "welcome-email"
+      responses:
+        '200':
+          description: Template retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationTemplate'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Template not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/templates/{templateId}/preview:
+    post:
+      tags:
+        - Templates
+      summary: Preview template with data
+      description: Renders a template with provided data for preview
+      operationId: previewTemplate
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: templateId
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "welcome-email"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                data:
+                  type: object
+                  example:
+                    firstName: "John"
+                    lastName: "Doe"
+                    orderTotal: "$199.99"
+      responses:
+        '200':
+          description: Template preview generated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  subject:
+                    type: string
+                    example: "Welcome to CloudMart, John!"
+                  html:
+                    type: string
+                    example: "<h1>Welcome John Doe!</h1>"
+                  text:
+                    type: string
+                    example: "Welcome John Doe!"
+        '400':
+          description: Invalid template data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Template not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/preferences:
+    get:
+      tags:
+        - Preferences
+      summary: Get notification preferences
+      description: Returns notification preferences for authenticated user
+      operationId: getNotificationPreferences
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Preferences retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationPreferences'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    put:
+      tags:
+        - Preferences
+      summary: Update notification preferences
+      description: Updates notification preferences for authenticated user
+      operationId: updateNotificationPreferences
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationPreferencesUpdate'
+      responses:
+        '200':
+          description: Preferences updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationPreferences'
+        '400':
+          description: Invalid preference data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/unsubscribe/{token}:
+    get:
+      tags:
+        - Unsubscribe
+      summary: Unsubscribe from notifications
+      description: Unsubscribes user from notifications using unsubscribe token
+      operationId: unsubscribe
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "abc123def456ghi789"
+      responses:
+        '200':
+          description: Successfully unsubscribed
+          content:
+            text/html:
+              schema:
+                type: string
+                example: "<html><body>You have been successfully unsubscribed.</body></html>"
+        '400':
+          description: Invalid unsubscribe token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    EmailNotificationRequest:
+      type: object
+      required:
+        - to
+        - subject
+      properties:
+        to:
+          type: string
+          format: email
+          example: "john.doe@example.com"
+          description: "Recipient email address"
+        subject:
+          type: string
+          example: "Welcome to CloudMart!"
+          maxLength: 200
+        html:
+          type: string
+          example: "<h1>Welcome!</h1><p>Thank you for joining CloudMart.</p>"
+          description: "HTML content (required if text and templateId not provided)"
+        text:
+          type: string
+          example: "Welcome! Thank you for joining CloudMart."
+          description: "Plain text content"
+        templateId:
+          type: string
+          example: "welcome-email"
+          description: "Template ID to use instead of html/text"
+        templateData:
+          type: object
+          example:
+            firstName: "John"
+            lastName: "Doe"
+            confirmationUrl: "https://cloudmart.com/confirm/abc123"
+          description: "Data to populate template variables"
+        cc:
+          type: array
+          items:
+            type: string
+            format: email
+          example: ["manager@cloudmart.com"]
+          description: "CC recipients"
+        bcc:
+          type: array
+          items:
+            type: string
+            format: email
+          example: ["archive@cloudmart.com"]
+          description: "BCC recipients"
+        replyTo:
+          type: string
+          format: email
+          example: "support@cloudmart.com"
+          description: "Reply-to address"
+        attachments:
+          type: array
+          items:
+            type: object
+            properties:
+              filename:
+                type: string
+                example: "invoice.pdf"
+              content:
+                type: string
+                example: "base64encodedcontent"
+                description: "Base64 encoded file content"
+              contentType:
+                type: string
+                example: "application/pdf"
+        priority:
+          type: string
+          enum: [low, normal, high, urgent]
+          default: normal
+          example: "normal"
+        metadata:
+          type: object
+          example:
+            orderId: "123e4567-e89b-12d3-a456-426614174000"
+            campaign: "welcome-series"
+
+    SMSNotificationRequest:
+      type: object
+      required:
+        - to
+        - message
+      properties:
+        to:
+          type: string
+          example: "+1234567890"
+          description: "Recipient phone number (E.164 format)"
+        message:
+          type: string
+          example: "Your order #12345 has been confirmed. Track at: https://cloudmart.com/track/12345"
+          maxLength: 1600
+          description: "SMS message content"
+        templateId:
+          type: string
+          example: "order-confirmation-sms"
+          description: "Template ID to use instead of message"
+        templateData:
+          type: object
+          example:
+            orderNumber: "12345"
+            trackingUrl: "https://cloudmart.com/track/12345"
+        metadata:
+          type: object
+
+    PushNotificationRequest:
+      type: object
+      required:
+        - deviceTokens
+        - title
+        - body
+      properties:
+        deviceTokens:
+          type: array
+          items:
+            type: string
+          example: ["fcm_token_123", "apns_token_456"]
+          description: "FCM/APNS device tokens"
+        title:
+          type: string
+          example: "Order Confirmed"
+          maxLength: 100
+        body:
+          type: string
+          example: "Your order #12345 has been confirmed and is being processed."
+          maxLength: 500
+        data:
+          type: object
+          example:
+            orderId: "123e4567-e89b-12d3-a456-426614174000"
+            action: "view_order"
+          description: "Custom data payload"
+        badge:
+          type: integer
+          example: 1
+          description: "Badge count for iOS"
+        sound:
+          type: string
+          example: "default"
+          description: "Notification sound"
+        clickAction:
+          type: string
+          example: "FLUTTER_NOTIFICATION_CLICK"
+          description: "Action when notification is clicked"
+        ttl:
+          type: integer
+          example: 3600
+          description: "Time to live in seconds"
+
+    WebhookNotificationRequest:
+      type: object
+      required:
+        - url
+        - method
+        - payload
+      properties:
+        url:
+          type: string
+          format: uri
+          example: "https://external-system.com/webhooks/cloudmart"
+          description: "Webhook URL to send notification to"
+        method:
+          type: string
+          enum: [POST, PUT, PATCH]
+          default: POST
+          example: "POST"
+        headers:
+          type: object
+          example:
+            Authorization: "Bearer api_key_123"
+            Content-Type: "application/json"
+          description: "Custom headers to send with request"
+        payload:
+          type: object
+          example:
+            event: "order.confirmed"
+            orderId: "123e4567-e89b-12d3-a456-426614174000"
+            timestamp: "2023-01-15T10:30:00Z"
+          description: "Payload to send in webhook"
+        timeout:
+          type: integer
+          example: 5000
+          description: "Request timeout in milliseconds"
+        retryAttempts:
+          type: integer
+          example: 3
+          description: "Number of retry attempts on failure"
+
+    NotificationResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        status:
+          type: string
+          enum: [sent, queued, failed]
+          example: "sent"
+        channel:
+          type: string
+          enum: [email, sms, push, webhook]
+          example: "email"
+        recipient:
+          type: string
+          example: "john.doe@example.com"
+        sentAt:
+          type: string
+          format: date-time
+          example: "2023-01-15T10:30:00Z"
+        providerId:
+          type: string
+          example: "mg_message_123456"
+          description: "Provider-specific message ID"
+        estimatedDelivery:
+          type: string
+          format: date-time
+          example: "2023-01-15T10:31:00Z"
+        metadata:
+          type: object
+
+    NotificationStatus:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        status:
+          type: string
+          enum: [sent, delivered, failed, bounced, opened, clicked, unsubscribed]
+          example: "delivered"
+        channel:
+          type: string
+          enum: [email, sms, push, webhook]
+          example: "email"
+        recipient:
+          type: string
+          example: "john.doe@example.com"
+        sentAt:
+          type: string
+          format: date-time
+          example: "2023-01-15T10:30:00Z"
+        deliveredAt:
+          type: string
+          format: date-time
+          example: "2023-01-15T10:30:30Z"
+        openedAt:
+          type: string
+          format: date-time
+          example: "2023-01-15T11:15:00Z"
+        clickedAt:
+          type: string
+          format: date-time
+          example: "2023-01-15T11:20:00Z"
+        attempts:
+          type: integer
+          example: 1
+        error:
+          type: string
+          example: "Mailbox full"
+        providerResponse:
+          type: object
+          example:
+            messageId: "mg_message_123456"
+            status: "delivered"
+
+    NotificationHistory:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        channel:
+          type: string
+          enum: [email, sms, push, webhook]
+          example: "email"
+        type:
+          type: string
+          example: "order_confirmation"
+        recipient:
+          type: string
+          example: "john.doe@example.com"
+        subject:
+          type: string
+          example: "Your Order Confirmation"
+        status:
+          type: string
+          enum: [sent, delivered, failed, bounced, opened, clicked]
+          example: "delivered"
+        sentAt:
+          type: string
+          format: date-time
+          example: "2023-01-15T10:30:00Z"
+        deliveredAt:
+          type: string
+          format: date-time
+          example: "2023-01-15T10:30:30Z"
+
+    NotificationTemplate:
+      type: object
+      properties:
+        id:
+          type: string
+          example: "welcome-email"
+        name:
+          type: string
+          example: "Welcome Email"
+        description:
+          type: string
+          example: "Welcome email for new user registration"
+        channel:
+          type: string
+          enum: [email, sms, push]
+          example: "email"
+        category:
+          type: string
+          example: "transactional"
+        subject:
+          type: string
+          example: "Welcome to CloudMart, {{firstName}}!"
+        html:
+          type: string
+          example: "<h1>Welcome {{firstName}} {{lastName}}!</h1>"
+        text:
+          type: string
+          example: "Welcome {{firstName}} {{lastName}}!"
+        variables:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+                example: "firstName"
+              type:
+                type: string
+                enum: [string, number, boolean, date, url]
+                example: "string"
+              required:
+                type: boolean
+                example: true
+              description:
+                type: string
+                example: "User's first name"
+        isActive:
+          type: boolean
+          example: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    TemplateCreateRequest:
+      type: object
+      required:
+        - id
+        - name
+        - channel
+        - subject
+      properties:
+        id:
+          type: string
+          example: "order-shipped-email"
+        name:
+          type: string
+          example: "Order Shipped Email"
+        description:
+          type: string
+          example: "Notification when order is shipped"
+        channel:
+          type: string
+          enum: [email, sms, push]
+          example: "email"
+        category:
+          type: string
+          example: "transactional"
+        subject:
+          type: string
+          example: "Your order has shipped!"
+        html:
+          type: string
+          example: "<h1>Order Shipped</h1><p>Tracking: {{trackingNumber}}</p>"
+        text:
+          type: string
+          example: "Your order has shipped! Tracking: {{trackingNumber}}"
+
+    NotificationPreferences:
+      type: object
+      properties:
+        userId:
+          type: string
+          format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        email:
+          type: object
+          properties:
+            enabled:
+              type: boolean
+              example: true
+            marketing:
+              type: boolean
+              example: true
+            transactional:
+              type: boolean
+              example: true
+            newsletter:
+              type: boolean
+              example: false
+        sms:
+          type: object
+          properties:
+            enabled:
+              type: boolean
+              example: true
+            orderUpdates:
+              type: boolean
+              example: true
+            promotions:
+              type: boolean
+              example: false
+        push:
+          type: object
+          properties:
+            enabled:
+              type: boolean
+              example: true
+            orderUpdates:
+              type: boolean
+              example: true
+            promotions:
+              type: boolean
+              example: true
+            inApp:
+              type: boolean
+              example: true
+        timezone:
+          type: string
+          example: "America/New_York"
+        language:
+          type: string
+          example: "en"
+        unsubscribeToken:
+          type: string
+          example: "abc123def456ghi789"
+
+    NotificationPreferencesUpdate:
+      type: object
+      properties:
+        email:
+          type: object
+          properties:
+            marketing:
+              type: boolean
+            newsletter:
+              type: boolean
+        sms:
+          type: object
+          properties:
+            orderUpdates:
+              type: boolean
+            promotions:
+              type: boolean
+        push:
+          type: object
+          properties:
+            promotions:
+              type: boolean
+            inApp:
+              type: boolean
+        timezone:
+          type: string
+
+    Pagination:
+      type: object
+      properties:
+        page:
+          type: integer
+          example: 1
+        limit:
+          type: integer
+          example: 20
+        total:
+          type: integer
+          example: 150
+        pages:
+          type: integer
+          example: 8
+
+    RateLimitError:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Rate limit exceeded"
+        message:
+          type: string
+          example: "Too many notifications sent"
+        retryAfter:
+          type: integer
+          example: 300
+          description: "Seconds until rate limit resets"
+        limit:
+          type: integer
+          example: 100
+        remaining:
+          type: integer
+          example: 0
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Bad Request"
+        message:
+          type: string
+          example: "Invalid email address"
+        code:
+          type: string
+          example: "VALIDATION_ERROR"
+        timestamp:
+          type: string
+          format: date-time
+          example: "2023-01-15T10:30:00Z"
+        path:
+          type: string
+          example: "/api/v1/notifications/email"
+
+tags:
+  - name: Health
+    description: Service health and monitoring
+  - name: Service Info
+    description: Notification service information
+  - name: Email
+    description: Email notification operations
+  - name: SMS
+    description: SMS notification operations
+  - name: Push
+    description: Push notification operations
+  - name: Webhook
+    description: Webhook notification operations
+  - name: Tracking
+    description: Notification delivery tracking
+  - name: Templates
+    description: Notification template management
+  - name: Preferences
+    description: User notification preferences
+  - name: Unsubscribe
+    description: Unsubscribe management
+
+externalDocs:
+  description: CloudMart Notification Documentation
+  url: https://docs.cloudmart.com/notifications

@@ -1,0 +1,838 @@
+openapi: 3.0.3
+info:
+  title: CloudMart Inventory Service API
+  description: |
+    Comprehensive inventory management service for CloudMart e-commerce platform.
+
+    This service handles:
+    - Stock level management and tracking
+    - Stock reservations for orders
+    - Stock movement history and audit trails
+    - Bulk inventory operations
+
+    ## Key Features
+    - Real-time stock tracking with Redis backend
+    - Automatic reservation expiration
+    - Comprehensive stock movement logging
+    - Bulk operations for efficiency
+
+    ## Authentication
+    This service uses JWT tokens for authentication. Include the token in the Authorization header:
+    ```
+    Authorization: Bearer <your-jwt-token>
+    ```
+
+    ## Rate Limiting
+    - 500 requests per 15 minutes per IP address
+    - Bulk operations count as single requests
+
+    ## Error Handling
+    All errors follow a consistent format with appropriate HTTP status codes and detailed error messages.
+  version: 1.0.0
+  contact:
+    name: CloudMart Engineering Team
+    email: engineering@cloudmart.com
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: http://localhost:3003
+    description: Development server
+  - url: https://inventory-api.cloudmart.com
+    description: Production server
+
+paths:
+  /:
+    get:
+      tags:
+        - Service Info
+      summary: Get service information
+      description: Returns basic information about the inventory service including available endpoints
+      responses:
+        '200':
+          description: Service information retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "CloudMart Inventory Service"
+                  version:
+                    type: string
+                    example: "1.0.0"
+                  service:
+                    type: string
+                    example: "inventory-service"
+                  environment:
+                    type: string
+                    example: "development"
+                  endpoints:
+                    type: object
+                    properties:
+                      health:
+                        type: string
+                        example: "/health"
+                      get-stock:
+                        type: string
+                        example: "GET /api/v1/inventory/:productId"
+                      update-stock:
+                        type: string
+                        example: "PUT /api/v1/inventory/:productId"
+                      reserve-stock:
+                        type: string
+                        example: "POST /api/v1/inventory/:productId/reserve"
+                      release-reservation:
+                        type: string
+                        example: "DELETE /api/v1/inventory/reservations/:id"
+                      get-reservations:
+                        type: string
+                        example: "GET /api/v1/inventory/:productId/reservations"
+                      stock-movements:
+                        type: string
+                        example: "GET /api/v1/inventory/:productId/movements"
+                      bulk-update:
+                        type: string
+                        example: "POST /api/v1/inventory/bulk"
+                  timestamp:
+                    type: string
+                    format: date-time
+                    example: "2024-01-15T10:30:00.000Z"
+
+  /health:
+    get:
+      tags:
+        - Health
+      summary: Health check
+      description: Returns the health status of the inventory service and its dependencies
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '500':
+          description: Service is unhealthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/inventory/{productId}:
+    get:
+      tags:
+        - Inventory
+      summary: Get stock for a product
+      description: Retrieves current stock information for a specific product
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          description: Unique identifier for the product
+          schema:
+            type: string
+            example: "prod_12345"
+        - name: x-request-id
+          in: header
+          required: false
+          description: Unique request identifier for tracing
+          schema:
+            type: string
+            example: "req_abc123def456"
+      responses:
+        '200':
+          description: Stock information retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/InventoryItem'
+        '404':
+          description: Product stock not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    put:
+      tags:
+        - Inventory
+      summary: Update stock for a product
+      description: Updates the stock quantity for a specific product with detailed logging
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          description: Unique identifier for the product
+          schema:
+            type: string
+            example: "prod_12345"
+        - name: x-request-id
+          in: header
+          required: false
+          description: Unique request identifier for tracing
+          schema:
+            type: string
+            example: "req_abc123def456"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateStockRequest'
+      responses:
+        '200':
+          description: Stock updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/InventoryItem'
+                  message:
+                    type: string
+                    example: "Stock updated successfully"
+        '400':
+          description: Invalid request data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/inventory/{productId}/reserve:
+    post:
+      tags:
+        - Reservations
+      summary: Reserve stock for a product
+      description: Creates a temporary stock reservation for order processing with automatic expiration
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          description: Unique identifier for the product
+          schema:
+            type: string
+            example: "prod_12345"
+        - name: x-request-id
+          in: header
+          required: false
+          description: Unique request identifier for tracing
+          schema:
+            type: string
+            example: "req_abc123def456"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReserveStockRequest'
+      responses:
+        '201':
+          description: Stock reserved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/StockReservation'
+                  message:
+                    type: string
+                    example: "Stock reserved successfully"
+        '400':
+          description: Invalid request data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Insufficient stock available
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Insufficient Stock"
+                  message:
+                    type: string
+                    example: "Not enough stock available for product prod_12345"
+                  requestedQuantity:
+                    type: number
+                    example: 5
+                  timestamp:
+                    type: string
+                    format: date-time
+                    example: "2024-01-15T10:30:00.000Z"
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/inventory/reservations/{id}:
+    delete:
+      tags:
+        - Reservations
+      summary: Release a stock reservation
+      description: Releases a previously made stock reservation, returning the stock to available inventory
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Unique identifier for the reservation
+          schema:
+            type: string
+            example: "res_abc123def456"
+        - name: x-request-id
+          in: header
+          required: false
+          description: Unique request identifier for tracing
+          schema:
+            type: string
+            example: "req_abc123def456"
+      responses:
+        '200':
+          description: Reservation released successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Reservation released successfully"
+        '404':
+          description: Reservation not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/inventory/{productId}/reservations:
+    get:
+      tags:
+        - Reservations
+      summary: Get reservations for a product
+      description: Retrieves all active reservations for a specific product
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          description: Unique identifier for the product
+          schema:
+            type: string
+            example: "prod_12345"
+        - name: x-request-id
+          in: header
+          required: false
+          description: Unique request identifier for tracing
+          schema:
+            type: string
+            example: "req_abc123def456"
+      responses:
+        '200':
+          description: Reservations retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/StockReservation'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/inventory/{productId}/movements:
+    get:
+      tags:
+        - Stock Movements
+      summary: Get stock movements for a product
+      description: Retrieves the stock movement history for a specific product with pagination
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          description: Unique identifier for the product
+          schema:
+            type: string
+            example: "prod_12345"
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of movements to return (default: 50, max: 100)
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+            example: 20
+        - name: x-request-id
+          in: header
+          required: false
+          description: Unique request identifier for tracing
+          schema:
+            type: string
+            example: "req_abc123def456"
+      responses:
+        '200':
+          description: Stock movements retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/StockMovement'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/inventory/bulk:
+    post:
+      tags:
+        - Bulk Operations
+      summary: Bulk update stock for multiple products
+      description: Updates stock quantities for multiple products in a single operation with detailed results
+      parameters:
+        - name: x-request-id
+          in: header
+          required: false
+          description: Unique request identifier for tracing
+          schema:
+            type: string
+            example: "req_abc123def456"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - items
+              properties:
+                items:
+                  type: array
+                  minItems: 1
+                  maxItems: 100
+                  items:
+                    $ref: '#/components/schemas/BulkUpdateItem'
+              example:
+                items:
+                  - productId: "prod_12345"
+                    quantity: 100
+                    type: "SET"
+                  - productId: "prod_67890"
+                    quantity: 50
+                    type: "ADD"
+                  - productId: "prod_11111"
+                    quantity: 10
+                    type: "SUBTRACT"
+      responses:
+        '200':
+          description: Bulk update completed with detailed results
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/BulkUpdateResult'
+                  message:
+                    type: string
+                    example: "Bulk update completed"
+        '400':
+          description: Invalid request data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    InventoryItem:
+      type: object
+      required:
+        - productId
+        - sku
+        - quantity
+        - reserved
+        - available
+        - lastUpdated
+      properties:
+        productId:
+          type: string
+          description: Unique identifier for the product
+          example: "prod_12345"
+        sku:
+          type: string
+          description: Stock keeping unit identifier
+          example: "SKU-LAPTOP-001"
+        quantity:
+          type: number
+          minimum: 0
+          description: Total quantity in stock
+          example: 100
+        reserved:
+          type: number
+          minimum: 0
+          description: Quantity currently reserved for orders
+          example: 15
+        available:
+          type: number
+          minimum: 0
+          description: Available quantity (quantity - reserved)
+          example: 85
+        reorderPoint:
+          type: number
+          minimum: 0
+          description: Minimum stock level before reordering
+          example: 10
+        maxStock:
+          type: number
+          minimum: 0
+          description: Maximum stock capacity
+          example: 500
+        location:
+          type: string
+          description: Physical location of the inventory
+          example: "Warehouse-A-Shelf-12"
+        lastUpdated:
+          type: string
+          format: date-time
+          description: Timestamp of last inventory update
+          example: "2024-01-15T10:30:00.000Z"
+
+    UpdateStockRequest:
+      type: object
+      required:
+        - quantity
+      properties:
+        quantity:
+          type: number
+          minimum: 0
+          description: The quantity to set, add, or subtract
+          example: 50
+        type:
+          type: string
+          enum: ["SET", "ADD", "SUBTRACT"]
+          default: "SET"
+          description: Type of stock operation
+          example: "ADD"
+        reason:
+          type: string
+          description: Reason for the stock update
+          example: "Restocking from supplier"
+        reference:
+          type: string
+          description: Reference number or order ID related to this update
+          example: "PO-2024-001"
+        userId:
+          type: string
+          description: ID of the user making the update
+          example: "user_12345"
+
+    ReserveStockRequest:
+      type: object
+      required:
+        - quantity
+        - userId
+      properties:
+        quantity:
+          type: number
+          minimum: 1
+          description: Quantity to reserve
+          example: 3
+        userId:
+          type: string
+          description: ID of the user making the reservation
+          example: "user_12345"
+        orderId:
+          type: string
+          description: Order ID for which the reservation is made
+          example: "ord_abc123def456"
+        expirationMinutes:
+          type: number
+          minimum: 1
+          maximum: 1440
+          default: 30
+          description: Minutes until reservation expires
+          example: 30
+
+    StockReservation:
+      type: object
+      required:
+        - id
+        - productId
+        - quantity
+        - userId
+        - expiresAt
+        - createdAt
+      properties:
+        id:
+          type: string
+          description: Unique reservation identifier
+          example: "res_abc123def456"
+        productId:
+          type: string
+          description: Product ID for which stock is reserved
+          example: "prod_12345"
+        quantity:
+          type: number
+          minimum: 1
+          description: Reserved quantity
+          example: 3
+        userId:
+          type: string
+          description: ID of the user who made the reservation
+          example: "user_12345"
+        orderId:
+          type: string
+          description: Order ID associated with this reservation
+          example: "ord_abc123def456"
+        expiresAt:
+          type: string
+          format: date-time
+          description: Timestamp when reservation expires
+          example: "2024-01-15T11:00:00.000Z"
+        createdAt:
+          type: string
+          format: date-time
+          description: Timestamp when reservation was created
+          example: "2024-01-15T10:30:00.000Z"
+
+    StockMovement:
+      type: object
+      required:
+        - id
+        - productId
+        - type
+        - quantity
+        - timestamp
+      properties:
+        id:
+          type: string
+          description: Unique movement identifier
+          example: "mov_abc123def456"
+        productId:
+          type: string
+          description: Product ID for this movement
+          example: "prod_12345"
+        type:
+          type: string
+          enum: ["IN", "OUT", "RESERVED", "ADJUSTMENT"]
+          description: Type of stock movement
+          example: "IN"
+        quantity:
+          type: number
+          description: Quantity moved (positive for in, negative for out)
+          example: 50
+        reason:
+          type: string
+          description: Reason for the stock movement
+          example: "Restocking from supplier"
+        reference:
+          type: string
+          description: Reference number or order ID
+          example: "PO-2024-001"
+        userId:
+          type: string
+          description: ID of the user who initiated the movement
+          example: "user_12345"
+        timestamp:
+          type: string
+          format: date-time
+          description: Timestamp of the movement
+          example: "2024-01-15T10:30:00.000Z"
+
+    BulkUpdateItem:
+      type: object
+      required:
+        - productId
+        - quantity
+      properties:
+        productId:
+          type: string
+          description: Unique identifier for the product
+          example: "prod_12345"
+        quantity:
+          type: number
+          minimum: 0
+          description: The quantity to set, add, or subtract
+          example: 50
+        type:
+          type: string
+          enum: ["SET", "ADD", "SUBTRACT"]
+          default: "SET"
+          description: Type of stock operation
+          example: "SET"
+
+    BulkUpdateResult:
+      type: object
+      required:
+        - productId
+        - success
+      properties:
+        productId:
+          type: string
+          description: Product ID that was updated
+          example: "prod_12345"
+        success:
+          type: boolean
+          description: Whether the update was successful
+          example: true
+        data:
+          $ref: '#/components/schemas/InventoryItem'
+        error:
+          type: string
+          description: Error message if update failed
+          example: "Product not found"
+
+    HealthResponse:
+      type: object
+      required:
+        - status
+        - service
+        - timestamp
+        - version
+        - redis
+      properties:
+        status:
+          type: string
+          enum: ["healthy", "unhealthy"]
+          example: "healthy"
+        service:
+          type: string
+          example: "inventory-service"
+        timestamp:
+          type: string
+          format: date-time
+          example: "2024-01-15T10:30:00.000Z"
+        version:
+          type: string
+          example: "1.0.0"
+        redis:
+          type: string
+          enum: ["connected", "disconnected"]
+          description: Redis connection status
+          example: "connected"
+
+    ErrorResponse:
+      type: object
+      required:
+        - error
+        - timestamp
+      properties:
+        error:
+          type: string
+          description: Error type or name
+          example: "Bad Request"
+        message:
+          type: string
+          description: Detailed error message
+          example: "quantity must be a non-negative number"
+        timestamp:
+          type: string
+          format: date-time
+          description: Error timestamp
+          example: "2024-01-15T10:30:00.000Z"
+        requestId:
+          type: string
+          description: Request ID for tracking
+          example: "req_abc123def456"
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT token for authentication
+
+security:
+  - BearerAuth: []
+
+tags:
+  - name: Service Info
+    description: Service information and metadata
+  - name: Health
+    description: Service health checks and monitoring
+  - name: Inventory
+    description: Stock level management operations
+  - name: Reservations
+    description: Stock reservation operations for order processing
+  - name: Stock Movements
+    description: Stock movement history and audit trails
+  - name: Bulk Operations
+    description: Bulk inventory management operations

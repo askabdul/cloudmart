@@ -1,0 +1,1079 @@
+openapi: 3.0.3
+info:
+  title: CloudMart Product Service API
+  description: |
+    Comprehensive product catalog management service for CloudMart e-commerce platform.
+
+    This service handles:
+    - Product catalog management and CRUD operations
+    - Product search and filtering capabilities
+    - Category management and organization
+    - Product variants and attributes
+    - SEO optimization and metadata
+    - Inventory integration
+
+    ## Key Features
+    - Full-text search with advanced filtering
+    - Category-based product organization
+    - Support for product variants and attributes
+    - Image and media management
+    - SEO-friendly URLs and metadata
+    - Real-time inventory status integration
+
+    ## Authentication
+    This service uses JWT tokens for authentication. Include the token in the Authorization header:
+    ```
+    Authorization: Bearer <your-jwt-token>
+    ```
+
+    ## Rate Limiting
+    - 500 requests per 15 minutes per IP address
+    - Search operations have separate rate limits
+
+    ## Error Handling
+    All errors follow a consistent format with appropriate HTTP status codes and detailed error messages.
+
+    ## Product Categories
+    The system supports predefined categories that can be extended:
+    - Electronics (Laptops, Smartphones, Tablets, Audio, etc.)
+    - Clothing (Men, Women, Kids, Accessories)
+    - Home & Garden (Furniture, Appliances, Décor)
+    - Books & Media (Books, Movies, Games)
+    - Sports & Outdoors (Equipment, Apparel, Footwear)
+  version: 1.0.0
+  contact:
+    name: CloudMart Engineering Team
+    email: engineering@cloudmart.com
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: http://localhost:3005
+    description: Development server
+  - url: https://products-api.cloudmart.com
+    description: Production server
+
+paths:
+  /:
+    get:
+      tags:
+        - Service Info
+      summary: Get service information
+      description: Returns basic information about the product service including available endpoints
+      responses:
+        '200':
+          description: Service information retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "CloudMart Product Service"
+                  version:
+                    type: string
+                    example: "1.0.0"
+                  service:
+                    type: string
+                    example: "product-service"
+                  endpoints:
+                    type: object
+                    properties:
+                      health:
+                        type: string
+                        example: "/health"
+                      products:
+                        type: string
+                        example: "/api/v1/products"
+                      categories:
+                        type: string
+                        example: "/api/v1/categories"
+                      search:
+                        type: string
+                        example: "/api/v1/products/search"
+                  timestamp:
+                    type: string
+                    format: date-time
+                    example: "2024-01-15T10:30:00.000Z"
+
+  /health:
+    get:
+      tags:
+        - Health
+      summary: Health check
+      description: Returns the health status of the product service and its dependencies
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '500':
+          description: Service is unhealthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/products:
+    get:
+      tags:
+        - Products
+      summary: Get products with pagination and filtering
+      description: Retrieves products with advanced filtering, sorting, and pagination options
+      parameters:
+        - name: page
+          in: query
+          required: false
+          description: Page number for pagination (starts from 1)
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+            example: 1
+        - name: size
+          in: query
+          required: false
+          description: Number of products per page (max 100)
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+            example: 20
+        - name: category
+          in: query
+          required: false
+          description: Filter by product category
+          schema:
+            type: string
+            enum: ["ELECTRONICS", "CLOTHING", "HOME_GARDEN", "BOOKS_MEDIA", "SPORTS_OUTDOORS", "TOYS_GAMES", "HEALTH_BEAUTY", "AUTOMOTIVE", "FOOD_BEVERAGES", "OTHER"]
+            example: "ELECTRONICS"
+        - name: status
+          in: query
+          required: false
+          description: Filter by product status
+          schema:
+            type: string
+            enum: ["ACTIVE", "INACTIVE", "DRAFT", "DISCONTINUED"]
+            example: "ACTIVE"
+        - name: featured
+          in: query
+          required: false
+          description: Filter by featured products
+          schema:
+            type: boolean
+            example: true
+        - name: search
+          in: query
+          required: false
+          description: Search in product name, description, and tags
+          schema:
+            type: string
+            example: "laptop"
+      responses:
+        '200':
+          description: Products retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  products:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Product'
+                  total:
+                    type: integer
+                    description: Total number of products matching the criteria
+                    example: 150
+                  page:
+                    type: integer
+                    description: Current page number
+                    example: 1
+                  size:
+                    type: integer
+                    description: Number of products per page
+                    example: 20
+                  pages:
+                    type: integer
+                    description: Total number of pages
+                    example: 8
+        '400':
+          description: Invalid query parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    post:
+      tags:
+        - Products
+      summary: Create a new product
+      description: Creates a new product with full details including variants, images, and SEO metadata
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProductRequest'
+      responses:
+        '201':
+          description: Product created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          description: Invalid request data or SKU already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/products/{id}:
+    get:
+      tags:
+        - Products
+      summary: Get product by ID
+      description: Retrieves detailed information for a specific product including variants and images
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Unique product identifier
+          schema:
+            type: string
+            example: "prod_12345"
+      responses:
+        '200':
+          description: Product retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '404':
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    put:
+      tags:
+        - Products
+      summary: Update product
+      description: Updates an existing product with new information
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Unique product identifier
+          schema:
+            type: string
+            example: "prod_12345"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProductRequest'
+      responses:
+        '200':
+          description: Product updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          description: Invalid request data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    delete:
+      tags:
+        - Products
+      summary: Delete product
+      description: Permanently deletes a product from the catalog
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Unique product identifier
+          schema:
+            type: string
+            example: "prod_12345"
+      responses:
+        '200':
+          description: Product deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Product deleted successfully"
+                  id:
+                    type: string
+                    example: "prod_12345"
+                  timestamp:
+                    type: string
+                    format: date-time
+                    example: "2024-01-15T10:30:00.000Z"
+        '404':
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/products/sku/{sku}:
+    get:
+      tags:
+        - Products
+      summary: Get product by SKU
+      description: Retrieves a product using its SKU (Stock Keeping Unit) identifier
+      parameters:
+        - name: sku
+          in: path
+          required: true
+          description: Product SKU identifier
+          schema:
+            type: string
+            example: "SKU-LAPTOP-001"
+      responses:
+        '200':
+          description: Product retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '404':
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/products/search:
+    get:
+      tags:
+        - Search
+      summary: Search products
+      description: Performs full-text search across products with advanced filtering and sorting
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: Search query string
+          schema:
+            type: string
+            minLength: 1
+            example: "wireless headphones"
+        - name: page
+          in: query
+          required: false
+          description: Page number for pagination (starts from 1)
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+            example: 1
+        - name: size
+          in: query
+          required: false
+          description: Number of products per page (max 100)
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+            example: 20
+        - name: category
+          in: query
+          required: false
+          description: Filter search results by category
+          schema:
+            type: string
+            enum: ["ELECTRONICS", "CLOTHING", "HOME_GARDEN", "BOOKS_MEDIA", "SPORTS_OUTDOORS", "TOYS_GAMES", "HEALTH_BEAUTY", "AUTOMOTIVE", "FOOD_BEVERAGES", "OTHER"]
+            example: "ELECTRONICS"
+      responses:
+        '200':
+          description: Search completed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  products:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Product'
+                  total:
+                    type: integer
+                    description: Total number of products found
+                    example: 25
+                  page:
+                    type: integer
+                    description: Current page number
+                    example: 1
+                  size:
+                    type: integer
+                    description: Number of products per page
+                    example: 20
+                  pages:
+                    type: integer
+                    description: Total number of pages
+                    example: 2
+                  query:
+                    type: string
+                    description: The search query used
+                    example: "wireless headphones"
+        '400':
+          description: Invalid search parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/categories:
+    get:
+      tags:
+        - Categories
+      summary: Get product categories
+      description: Retrieves all available product categories including predefined and currently used categories
+      responses:
+        '200':
+          description: Categories retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  predefined_categories:
+                    type: array
+                    items:
+                      type: string
+                      enum: ["ELECTRONICS", "CLOTHING", "HOME_GARDEN", "BOOKS_MEDIA", "SPORTS_OUTDOORS", "TOYS_GAMES", "HEALTH_BEAUTY", "AUTOMOTIVE", "FOOD_BEVERAGES", "OTHER"]
+                    description: List of all predefined categories
+                    example: ["ELECTRONICS", "CLOTHING", "HOME_GARDEN"]
+                  used_categories:
+                    type: array
+                    items:
+                      type: string
+                    description: List of categories currently in use by products
+                    example: ["ELECTRONICS", "CLOTHING"]
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    Product:
+      type: object
+      required:
+        - id
+        - name
+        - sku
+        - category
+        - price
+        - inventory_quantity
+        - status
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: string
+          description: Unique product identifier
+          example: "prod_12345"
+        name:
+          type: string
+          description: Product name
+          example: "Premium Laptop Pro 15-inch"
+        description:
+          type: string
+          description: Detailed product description
+          example: "High-performance laptop with Intel Core i7 processor, 16GB RAM, and 512GB SSD. Perfect for professional work and gaming."
+        short_description:
+          type: string
+          description: Brief product description
+          example: "High-performance laptop with Intel Core i7, 16GB RAM, 512GB SSD"
+        sku:
+          type: string
+          description: Stock Keeping Unit identifier
+          example: "SKU-LAPTOP-001"
+        category:
+          type: string
+          enum: ["ELECTRONICS", "CLOTHING", "HOME_GARDEN", "BOOKS_MEDIA", "SPORTS_OUTDOORS", "TOYS_GAMES", "HEALTH_BEAUTY", "AUTOMOTIVE", "FOOD_BEVERAGES", "OTHER"]
+          description: Product category
+          example: "ELECTRONICS"
+        subcategory:
+          type: string
+          description: Product subcategory
+          example: "Laptops"
+        brand:
+          type: string
+          description: Product brand
+          example: "TechPro"
+        price:
+          type: number
+          minimum: 0
+          description: Current product price
+          example: 1299.99
+        compare_price:
+          type: number
+          minimum: 0
+          description: Original/compare at price for discount display
+          example: 1599.99
+        inventory_quantity:
+          type: integer
+          minimum: 0
+          description: Current inventory quantity
+          example: 50
+        min_quantity:
+          type: integer
+          minimum: 1
+          description: Minimum order quantity
+          example: 1
+        max_quantity:
+          type: integer
+          minimum: 1
+          description: Maximum order quantity
+          example: 5
+        weight:
+          type: number
+          minimum: 0
+          description: Product weight in pounds
+          example: 4.2
+        dimensions:
+          type: object
+          properties:
+            length:
+              type: number
+              minimum: 0
+              example: 14.0
+            width:
+              type: number
+              minimum: 0
+              example: 9.8
+            height:
+              type: number
+              minimum: 0
+              example: 0.8
+          description: Product dimensions in inches
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductImage'
+          description: Product images
+        variants:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductVariant'
+          description: Product variants (colors, sizes, etc.)
+        tags:
+          type: array
+          items:
+            type: string
+          description: Product tags for search and categorization
+          example: ["laptop", "gaming", "professional", "high-performance"]
+        attributes:
+          type: object
+          additionalProperties: true
+          description: Product-specific attributes
+          example:
+            storage: "512GB SSD"
+            ram: "16GB"
+            processor: "Intel Core i7"
+            screen_size: "15.6 inches"
+        seo_title:
+          type: string
+          description: SEO-optimized title
+          example: "Premium Laptop Pro 15-inch - High Performance Gaming & Work Laptop"
+        seo_description:
+          type: string
+          description: SEO meta description
+          example: "Shop the Premium Laptop Pro with Intel Core i7, 16GB RAM, and 512GB SSD. Perfect for gaming, work, and creativity. Free shipping available."
+        status:
+          type: string
+          enum: ["ACTIVE", "INACTIVE", "DRAFT", "DISCONTINUED"]
+          description: Product status
+          example: "ACTIVE"
+        featured:
+          type: boolean
+          description: Whether product is featured
+          example: true
+        created_at:
+          type: string
+          format: date-time
+          description: Product creation timestamp
+          example: "2024-01-15T10:30:00.000Z"
+        updated_at:
+          type: string
+          format: date-time
+          description: Last update timestamp
+          example: "2024-01-15T11:00:00.000Z"
+
+    ProductImage:
+      type: object
+      required:
+        - url
+        - alt_text
+        - is_primary
+      properties:
+        url:
+          type: string
+          format: uri
+          description: Image URL
+          example: "https://cdn.cloudmart.com/products/laptop-pro-15-main.jpg"
+        alt_text:
+          type: string
+          description: Alt text for accessibility
+          example: "Premium Laptop Pro 15-inch front view"
+        is_primary:
+          type: boolean
+          description: Whether this is the primary product image
+          example: true
+
+    ProductVariant:
+      type: object
+      required:
+        - id
+        - name
+        - sku
+        - price
+        - inventory_quantity
+      properties:
+        id:
+          type: string
+          description: Unique variant identifier
+          example: "var_12345"
+        name:
+          type: string
+          description: Variant name
+          example: "Space Gray - 512GB"
+        sku:
+          type: string
+          description: Variant SKU
+          example: "SKU-LAPTOP-001-SG-512"
+        price:
+          type: number
+          minimum: 0
+          description: Variant price
+          example: 1299.99
+        inventory_quantity:
+          type: integer
+          minimum: 0
+          description: Variant inventory quantity
+          example: 25
+        attributes:
+          type: object
+          additionalProperties: true
+          description: Variant-specific attributes
+          example:
+            color: "Space Gray"
+            storage: "512GB"
+
+    CreateProductRequest:
+      type: object
+      required:
+        - name
+        - sku
+        - category
+        - price
+        - inventory_quantity
+      properties:
+        name:
+          type: string
+          maxLength: 200
+          description: Product name
+          example: "Premium Laptop Pro 15-inch"
+        description:
+          type: string
+          maxLength: 2000
+          description: Detailed product description
+          example: "High-performance laptop with Intel Core i7 processor, 16GB RAM, and 512GB SSD."
+        short_description:
+          type: string
+          maxLength: 500
+          description: Brief product description
+          example: "High-performance laptop with Intel Core i7, 16GB RAM, 512GB SSD"
+        sku:
+          type: string
+          maxLength: 50
+          description: Unique SKU identifier
+          example: "SKU-LAPTOP-001"
+        category:
+          type: string
+          enum: ["ELECTRONICS", "CLOTHING", "HOME_GARDEN", "BOOKS_MEDIA", "SPORTS_OUTDOORS", "TOYS_GAMES", "HEALTH_BEAUTY", "AUTOMOTIVE", "FOOD_BEVERAGES", "OTHER"]
+          description: Product category
+          example: "ELECTRONICS"
+        subcategory:
+          type: string
+          maxLength: 100
+          description: Product subcategory
+          example: "Laptops"
+        brand:
+          type: string
+          maxLength: 100
+          description: Product brand
+          example: "TechPro"
+        price:
+          type: number
+          minimum: 0
+          description: Product price
+          example: 1299.99
+        compare_price:
+          type: number
+          minimum: 0
+          description: Original/compare at price
+          example: 1599.99
+        inventory_quantity:
+          type: integer
+          minimum: 0
+          description: Initial inventory quantity
+          example: 50
+        min_quantity:
+          type: integer
+          minimum: 1
+          default: 1
+          description: Minimum order quantity
+          example: 1
+        max_quantity:
+          type: integer
+          minimum: 1
+          description: Maximum order quantity
+          example: 5
+        weight:
+          type: number
+          minimum: 0
+          description: Product weight in pounds
+          example: 4.2
+        dimensions:
+          type: object
+          properties:
+            length:
+              type: number
+              minimum: 0
+            width:
+              type: number
+              minimum: 0
+            height:
+              type: number
+              minimum: 0
+          description: Product dimensions in inches
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductImage'
+          description: Product images
+        variants:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductVariant'
+          description: Product variants
+        tags:
+          type: array
+          items:
+            type: string
+          description: Product tags
+          example: ["laptop", "gaming", "professional"]
+        attributes:
+          type: object
+          additionalProperties: true
+          description: Product attributes
+        seo_title:
+          type: string
+          maxLength: 200
+          description: SEO title
+        seo_description:
+          type: string
+          maxLength: 500
+          description: SEO description
+        status:
+          type: string
+          enum: ["ACTIVE", "INACTIVE", "DRAFT", "DISCONTINUED"]
+          default: "ACTIVE"
+          description: Product status
+        featured:
+          type: boolean
+          default: false
+          description: Whether product is featured
+
+    UpdateProductRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 200
+          description: Product name
+        description:
+          type: string
+          maxLength: 2000
+          description: Product description
+        short_description:
+          type: string
+          maxLength: 500
+          description: Short description
+        category:
+          type: string
+          enum: ["ELECTRONICS", "CLOTHING", "HOME_GARDEN", "BOOKS_MEDIA", "SPORTS_OUTDOORS", "TOYS_GAMES", "HEALTH_BEAUTY", "AUTOMOTIVE", "FOOD_BEVERAGES", "OTHER"]
+          description: Product category
+        subcategory:
+          type: string
+          maxLength: 100
+          description: Product subcategory
+        brand:
+          type: string
+          maxLength: 100
+          description: Product brand
+        price:
+          type: number
+          minimum: 0
+          description: Product price
+        compare_price:
+          type: number
+          minimum: 0
+          description: Compare at price
+        inventory_quantity:
+          type: integer
+          minimum: 0
+          description: Inventory quantity
+        min_quantity:
+          type: integer
+          minimum: 1
+          description: Minimum order quantity
+        max_quantity:
+          type: integer
+          minimum: 1
+          description: Maximum order quantity
+        weight:
+          type: number
+          minimum: 0
+          description: Product weight
+        dimensions:
+          type: object
+          properties:
+            length:
+              type: number
+              minimum: 0
+            width:
+              type: number
+              minimum: 0
+            height:
+              type: number
+              minimum: 0
+          description: Product dimensions
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductImage'
+          description: Product images
+        variants:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductVariant'
+          description: Product variants
+        tags:
+          type: array
+          items:
+            type: string
+          description: Product tags
+        attributes:
+          type: object
+          additionalProperties: true
+          description: Product attributes
+        seo_title:
+          type: string
+          maxLength: 200
+          description: SEO title
+        seo_description:
+          type: string
+          maxLength: 500
+          description: SEO description
+        status:
+          type: string
+          enum: ["ACTIVE", "INACTIVE", "DRAFT", "DISCONTINUED"]
+          description: Product status
+        featured:
+          type: boolean
+          description: Whether product is featured
+
+    HealthResponse:
+      type: object
+      required:
+        - status
+        - service
+        - timestamp
+        - version
+      properties:
+        status:
+          type: string
+          enum: ["healthy", "unhealthy"]
+          example: "healthy"
+        service:
+          type: string
+          example: "product-service"
+        timestamp:
+          type: string
+          format: date-time
+          example: "2024-01-15T10:30:00.000Z"
+        version:
+          type: string
+          example: "1.0.0"
+        database:
+          type: object
+          properties:
+            connected:
+              type: boolean
+              example: true
+            products_count:
+              type: integer
+              example: 150
+            type:
+              type: string
+              example: "in-memory"
+        memory:
+          type: object
+          properties:
+            used:
+              type: string
+              example: "45 MB"
+            total:
+              type: string
+              example: "128 MB"
+        uptime:
+          type: number
+          description: Service uptime in seconds
+          example: 3600
+
+    ErrorResponse:
+      type: object
+      required:
+        - error
+        - timestamp
+      properties:
+        error:
+          type: string
+          description: Error type or name
+          example: "Product not found"
+        message:
+          type: string
+          description: Detailed error message
+          example: "Product with ID prod_12345 was not found"
+        timestamp:
+          type: string
+          format: date-time
+          description: Error timestamp
+          example: "2024-01-15T10:30:00.000Z"
+        id:
+          type: string
+          description: Related entity ID (if applicable)
+          example: "prod_12345"
+        sku:
+          type: string
+          description: Related SKU (if applicable)
+          example: "SKU-LAPTOP-001"
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT token for authentication
+
+security:
+  - BearerAuth: []
+
+tags:
+  - name: Service Info
+    description: Service information and metadata
+  - name: Health
+    description: Service health checks and monitoring
+  - name: Products
+    description: Product catalog management operations
+  - name: Search
+    description: Product search and discovery operations
+  - name: Categories
+    description: Product category management
