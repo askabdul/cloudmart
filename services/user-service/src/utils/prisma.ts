@@ -1,6 +1,6 @@
-import { PrismaClient, Prisma } from '@prisma/client';
-import { config } from '../config/config';
-import { logger } from './logger';
+import { PrismaClient, Prisma } from "@prisma/client";
+import { config } from "../config/config";
+import { logger } from "./logger";
 
 class PrismaService {
   private static instance: PrismaService;
@@ -14,11 +14,11 @@ class PrismaService {
         },
       },
       log: [
-        { level: 'warn', emit: 'event' },
-        { level: 'info', emit: 'event' },
-        { level: 'error', emit: 'event' },
+        { level: "warn", emit: "event" },
+        { level: "info", emit: "event" },
+        { level: "error", emit: "event" },
       ],
-      errorFormat: 'pretty',
+      errorFormat: "pretty",
     });
 
     this.setupEventListeners();
@@ -37,24 +37,24 @@ class PrismaService {
   }
 
   private setupEventListeners(): void {
-    this.client.$on('warn', (e) => {
-      logger.warn('Prisma warning', {
+    this.client.$on("warn", (e) => {
+      logger.warn("Prisma warning", {
         target: e.target,
         message: e.message,
         timestamp: e.timestamp,
       });
     });
 
-    this.client.$on('info', (e) => {
-      logger.info('Prisma info', {
+    this.client.$on("info", (e) => {
+      logger.info("Prisma info", {
         target: e.target,
         message: e.message,
         timestamp: e.timestamp,
       });
     });
 
-    this.client.$on('error', (e) => {
-      logger.error('Prisma error', {
+    this.client.$on("error", (e) => {
+      logger.error("Prisma error", {
         target: e.target,
         message: e.message,
         timestamp: e.timestamp,
@@ -62,16 +62,17 @@ class PrismaService {
     });
 
     // Query performance monitoring
-    this.client.$on('query', (e) => {
-      if (e.duration > 1000) { // Log slow queries (> 1 second)
-        logger.warn('Slow query detected', {
+    this.client.$on("query", (e) => {
+      if (e.duration > 1000) {
+        // Log slow queries (> 1 second)
+        logger.warn("Slow query detected", {
           query: e.query,
           params: e.params,
           duration: e.duration,
           target: e.target,
         });
-      } else if (config.env === 'development') {
-        logger.debug('Database query', {
+      } else if (config.env === "development") {
+        logger.debug("Database query", {
           query: e.query,
           params: e.params,
           duration: e.duration,
@@ -86,10 +87,10 @@ class PrismaService {
       const before = Date.now();
 
       // Add metadata to all write operations
-      if (['create', 'update', 'upsert'].includes(params.action)) {
+      if (["create", "update", "upsert"].includes(params.action)) {
         if (params.args.data) {
           // Add updatedAt for update operations
-          if (params.action === 'update' || params.action === 'upsert') {
+          if (params.action === "update" || params.action === "upsert") {
             params.args.data.updatedAt = new Date();
           }
 
@@ -103,7 +104,7 @@ class PrismaService {
 
       // Log slow operations
       if (after - before > 500) {
-        logger.warn('Slow database operation', {
+        logger.warn("Slow database operation", {
           model: params.model,
           action: params.action,
           duration: after - before,
@@ -113,53 +114,15 @@ class PrismaService {
       return result;
     });
 
-    // Soft delete middleware
-    this.client.$use(async (params, next) => {
-      if (params.action === 'delete') {
-        // Convert delete to update with deletedAt
-        params.action = 'update';
-        params.args['data'] = { deletedAt: new Date() };
-      }
-
-      if (params.action === 'deleteMany') {
-        // Convert deleteMany to updateMany with deletedAt
-        params.action = 'updateMany';
-        if (params.args.data !== undefined) {
-          params.args.data['deletedAt'] = new Date();
-        } else {
-          params.args['data'] = { deletedAt: new Date() };
-        }
-      }
-
-      return next(params);
-    });
-
-    // Filter out soft deleted records
-    this.client.$use(async (params, next) => {
-      if (params.action === 'findUnique' || params.action === 'findFirst') {
-        params.args.where = { ...params.args.where, deletedAt: null };
-      }
-
-      if (params.action === 'findMany') {
-        if (params.args.where) {
-          if (params.args.where.deletedAt === undefined) {
-            params.args.where = { ...params.args.where, deletedAt: null };
-          }
-        } else {
-          params.args.where = { deletedAt: null };
-        }
-      }
-
-      return next(params);
-    });
+    // Note: Soft delete middleware removed as schema doesn't support deletedAt field
   }
 
   public async connect(): Promise<void> {
     try {
       await this.client.$connect();
-      logger.info('Connected to database successfully');
+      logger.info("Connected to database successfully");
     } catch (error) {
-      logger.error('Failed to connect to database', {
+      logger.error("Failed to connect to database", {
         error: error instanceof Error ? error.message : error,
       });
       throw error;
@@ -169,9 +132,9 @@ class PrismaService {
   public async disconnect(): Promise<void> {
     try {
       await this.client.$disconnect();
-      logger.info('Disconnected from database successfully');
+      logger.info("Disconnected from database successfully");
     } catch (error) {
-      logger.error('Failed to disconnect from database', {
+      logger.error("Failed to disconnect from database", {
         error: error instanceof Error ? error.message : error,
       });
       throw error;
@@ -183,7 +146,7 @@ class PrismaService {
       await this.client.$queryRaw`SELECT 1`;
       return true;
     } catch (error) {
-      logger.error('Database health check failed', {
+      logger.error("Database health check failed", {
         error: error instanceof Error ? error.message : error,
       });
       return false;
@@ -211,7 +174,7 @@ class PrismaService {
         timestamp: new Date().toISOString(),
       };
     } catch (error) {
-      logger.error('Failed to get database stats', {
+      logger.error("Failed to get database stats", {
         error: error instanceof Error ? error.message : error,
       });
       throw error;
@@ -225,7 +188,7 @@ class PrismaService {
       maxWait?: number;
       timeout?: number;
       isolationLevel?: Prisma.TransactionIsolationLevel;
-    }
+    },
   ): Promise<T> {
     try {
       return await this.client.$transaction(fn, {
@@ -234,7 +197,7 @@ class PrismaService {
         isolationLevel: options?.isolationLevel,
       });
     } catch (error) {
-      logger.error('Transaction failed', {
+      logger.error("Transaction failed", {
         error: error instanceof Error ? error.message : error,
       });
       throw error;
@@ -244,18 +207,18 @@ class PrismaService {
   // Batch operations helper
   public async batchOperation<T>(
     operations: Array<() => Promise<T>>,
-    batchSize: number = 100
+    batchSize: number = 100,
   ): Promise<T[]> {
     const results: T[] = [];
 
     for (let i = 0; i < operations.length; i += batchSize) {
       const batch = operations.slice(i, i + batchSize);
-      const batchResults = await Promise.all(batch.map(op => op()));
+      const batchResults = await Promise.all(batch.map((op) => op()));
       results.push(...batchResults);
 
       // Add a small delay between batches to prevent overwhelming the database
       if (i + batchSize < operations.length) {
-        await new Promise(resolve => setTimeout(resolve, 100));
+        await new Promise((resolve) => setTimeout(resolve, 100));
       }
     }
 
@@ -265,14 +228,17 @@ class PrismaService {
   // Raw query helper with proper logging
   public async executeRawQuery<T = any>(
     query: string,
-    params?: any[]
+    params?: any[],
   ): Promise<T> {
     try {
-      logger.debug('Executing raw query', { query, params });
-      const result = await this.client.$queryRawUnsafe<T>(query, ...(params || []));
+      logger.debug("Executing raw query", { query, params });
+      const result = await this.client.$queryRawUnsafe<T>(
+        query,
+        ...(params || []),
+      );
       return result;
     } catch (error) {
-      logger.error('Raw query execution failed', {
+      logger.error("Raw query execution failed", {
         query,
         params,
         error: error instanceof Error ? error.message : error,
@@ -286,11 +252,11 @@ class PrismaService {
     try {
       // This would typically be handled by Prisma CLI
       // but can be useful for programmatic migrations
-      logger.info('Running database migrations...');
+      logger.info("Running database migrations...");
       // Implementation would depend on your migration strategy
-      logger.info('Database migrations completed');
+      logger.info("Database migrations completed");
     } catch (error) {
-      logger.error('Failed to run migrations', {
+      logger.error("Failed to run migrations", {
         error: error instanceof Error ? error.message : error,
       });
       throw error;
@@ -327,13 +293,13 @@ class PrismaService {
         },
       });
 
-      logger.info('Database cleanup completed', {
+      logger.info("Database cleanup completed", {
         expiredSessions: expiredSessions.count,
         oldLoginAttempts: oldLoginAttempts.count,
         oldAuditLogs: oldAuditLogs.count,
       });
     } catch (error) {
-      logger.error('Database cleanup failed', {
+      logger.error("Database cleanup failed", {
         error: error instanceof Error ? error.message : error,
       });
       throw error;

@@ -244,7 +244,7 @@ const config: Config = {
   },
 
   rabbitmq: {
-    url: process.env.RABBITMQ_URL || "amqp://localhost:5672",
+    url: process.env.RABBITMQ_URL || "amqp://guest:guest@localhost:5672",
     exchanges: {
       userEvents: process.env.RABBITMQ_USER_EVENTS_EXCHANGE || "user.events",
       notifications:
@@ -305,7 +305,7 @@ const config: Config = {
         process.env.RATE_LIMIT_REGISTER_WINDOW || "3600000",
         10,
       ), // 1 hour
-      max: parseInt(process.env.RATE_LIMIT_REGISTER_MAX || "3", 10),
+      max: parseInt(process.env.RATE_LIMIT_REGISTER_MAX || "20", 10),
     },
     passwordReset: {
       windowMs: parseInt(

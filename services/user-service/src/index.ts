@@ -115,7 +115,7 @@ class UserService {
     this.app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
     // Trust proxy for accurate IP addresses
-    this.app.set("trust proxy", true);
+    this.app.set("trust proxy", 1);
 
     // Request logging
     this.app.use(
