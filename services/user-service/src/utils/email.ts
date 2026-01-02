@@ -655,6 +655,91 @@ class EmailService {
       return { totalSent: 0, recentActivity: [] };
     }
   }
+
+  /**
+   * Send password changed notification email
+   */
+  public async sendPasswordChangedEmail(
+    to: string,
+    data: { firstName: string },
+  ): Promise<boolean> {
+    return this.sendEmail({
+      to,
+      subject: "Password Changed - CloudMart",
+      html: `
+        <h2>Password Changed Successfully</h2>
+        <p>Hi ${data.firstName},</p>
+        <p>Your CloudMart account password has been changed successfully.</p>
+        <p>If you didn't make this change, please contact our support team immediately.</p>
+        <p>Best regards,<br>CloudMart Team</p>
+      `,
+      text: `Hi ${data.firstName}, your CloudMart account password has been changed successfully. If you didn't make this change, please contact our support team immediately.`,
+    });
+  }
+
+  /**
+   * Send account suspended notification email
+   */
+  public async sendAccountSuspendedEmail(
+    to: string,
+    data: { firstName: string; reason: string },
+  ): Promise<boolean> {
+    return this.sendEmail({
+      to,
+      subject: "Account Suspended - CloudMart",
+      html: `
+        <h2>Account Suspended</h2>
+        <p>Hi ${data.firstName},</p>
+        <p>Your CloudMart account has been suspended.</p>
+        <p><strong>Reason:</strong> ${data.reason}</p>
+        <p>If you believe this is an error, please contact our support team.</p>
+        <p>Best regards,<br>CloudMart Team</p>
+      `,
+      text: `Hi ${data.firstName}, your CloudMart account has been suspended. Reason: ${data.reason}. If you believe this is an error, please contact our support team.`,
+    });
+  }
+
+  /**
+   * Send account deleted notification email
+   */
+  public async sendAccountDeletedEmail(
+    to: string,
+    data: { firstName: string; reason: string },
+  ): Promise<boolean> {
+    return this.sendEmail({
+      to,
+      subject: "Account Deleted - CloudMart",
+      html: `
+        <h2>Account Deleted</h2>
+        <p>Hi ${data.firstName},</p>
+        <p>Your CloudMart account has been deleted.</p>
+        <p><strong>Reason:</strong> ${data.reason}</p>
+        <p>If you believe this is an error, please contact our support team within 30 days.</p>
+        <p>Best regards,<br>CloudMart Team</p>
+      `,
+      text: `Hi ${data.firstName}, your CloudMart account has been deleted. Reason: ${data.reason}. If you believe this is an error, please contact our support team within 30 days.`,
+    });
+  }
+
+  /**
+   * Send custom email with template
+   */
+  public async sendCustomEmail(
+    to: string,
+    data: { firstName: string; template: string },
+  ): Promise<boolean> {
+    return this.sendEmail({
+      to,
+      subject: "Message from CloudMart",
+      html: `
+        <h2>Message from CloudMart</h2>
+        <p>Hi ${data.firstName},</p>
+        <div>${data.template}</div>
+        <p>Best regards,<br>CloudMart Team</p>
+      `,
+      text: `Hi ${data.firstName}, ${data.template} - CloudMart Team`,
+    });
+  }
 }
 
 // Export singleton instance

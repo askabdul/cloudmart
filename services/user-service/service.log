@@ -1243,3 +1243,464 @@ ValidationError: The Express 'trust proxy' setting is true, which allows anyone 
 11:17:32 [user-service] [32minfo[39m: [32m127.0.0.1 - - [01/Jan/2026:16:17:32 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
 11:34:09 [user-service] [31merror[39m: [31mUncaught Exception Heartbeat timeout[39m {"version":"1.0.0","environment":"development","name":"Error","stack":"Error: Heartbeat timeout\n    at Heart.<anonymous> (/Users/salamaziz/Documents/workspace/project-1/cloudmart/node_modules/amqplib/lib/connection.js:379:21)\n    at Heart.emit (node:events:507:28)\n    at Heart.emit (node:domain:489:12)\n    at Heart.runHeartbeat (/Users/salamaziz/Documents/workspace/project-1/cloudmart/node_modules/amqplib/lib/heartbeat.js:88:7)\n    at listOnTimeout (node:internal/timers:608:17)\n    at processTimers (node:internal/timers:543:7)"}
 [31m[nodemon] app crashed - waiting for file changes before starting...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `ts-node -r tsconfig-paths/register src/index.ts`[39m
+19:23:11 [user-service] [32minfo[39m: [32mEmail templates loaded[39m {"version":"1.0.0","environment":"development","templatesCount":4}
+19:23:12 [user-service] [32minfo[39m: [32mConfiguration validated successfully[39m {"version":"1.0.0","environment":"development"}
+19:23:12 [user-service] [32minfo[39m: [32mPrisma info Starting a postgresql pool with 17 connections.[39m {"version":"1.0.0","environment":"development","target":"quaint::pooled"}
+19:23:12 [user-service] [32minfo[39m: [32mDatabase connection verified[39m {"version":"1.0.0","environment":"development"}
+19:23:12 [user-service] [32minfo[39m: [32mConnected to PostgreSQL database[39m {"version":"1.0.0","environment":"development"}
+19:23:12 [user-service] [32minfo[39m: [32mRedis client connected[39m {"version":"1.0.0","environment":"development"}
+19:23:12 [user-service] [32minfo[39m: [32mRedis client ready[39m {"version":"1.0.0","environment":"development"}
+19:23:12 [user-service] [32minfo[39m: [32mConnected to Redis successfully[39m {"version":"1.0.0","environment":"development"}
+19:23:12 [user-service] [32minfo[39m: [32mConnected to Redis[39m {"version":"1.0.0","environment":"development"}
+19:23:12 [user-service] [32minfo[39m: [32mConnecting to RabbitMQ...[39m {"version":"1.0.0","environment":"development","url":"amqp://***@localhost:5672"}
+19:23:12 [user-service] [32minfo[39m: [32mConnected to RabbitMQ successfully[39m {"version":"1.0.0","environment":"development"}
+19:23:12 [user-service] [32minfo[39m: [32mConnected to RabbitMQ[39m {"version":"1.0.0","environment":"development"}
+19:23:12 [user-service] [32minfo[39m: [32mRabbitMQ exchanges and queues configured successfully[39m {"version":"1.0.0","environment":"development"}
+19:23:12 [user-service] [32minfo[39m: [32mRabbitMQ exchanges and queues configured[39m {"version":"1.0.0","environment":"development"}
+19:23:12 [user-service] [31merror[39m: [31mPort 3003 is already in use[39m {"version":"1.0.0","environment":"development"}
+[31m[nodemon] app crashed - waiting for file changes before starting...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `ts-node -r tsconfig-paths/register src/index.ts`[39m
+19:23:54 [user-service] [32minfo[39m: [32mEmail templates loaded[39m {"version":"1.0.0","environment":"development","templatesCount":4}
+19:23:55 [user-service] [32minfo[39m: [32mConfiguration validated successfully[39m {"version":"1.0.0","environment":"development"}
+19:23:55 [user-service] [32minfo[39m: [32mPrisma info Starting a postgresql pool with 17 connections.[39m {"version":"1.0.0","environment":"development","target":"quaint::pooled"}
+19:23:55 [user-service] [32minfo[39m: [32mDatabase connection verified[39m {"version":"1.0.0","environment":"development"}
+19:23:55 [user-service] [32minfo[39m: [32mConnected to PostgreSQL database[39m {"version":"1.0.0","environment":"development"}
+19:23:55 [user-service] [32minfo[39m: [32mRedis client connected[39m {"version":"1.0.0","environment":"development"}
+19:23:55 [user-service] [32minfo[39m: [32mRedis client ready[39m {"version":"1.0.0","environment":"development"}
+19:23:55 [user-service] [32minfo[39m: [32mConnected to Redis successfully[39m {"version":"1.0.0","environment":"development"}
+19:23:55 [user-service] [32minfo[39m: [32mConnected to Redis[39m {"version":"1.0.0","environment":"development"}
+19:23:55 [user-service] [32minfo[39m: [32mConnecting to RabbitMQ...[39m {"version":"1.0.0","environment":"development","url":"amqp://***@localhost:5672"}
+19:23:55 [user-service] [32minfo[39m: [32mConnected to RabbitMQ successfully[39m {"version":"1.0.0","environment":"development"}
+19:23:55 [user-service] [32minfo[39m: [32mConnected to RabbitMQ[39m {"version":"1.0.0","environment":"development"}
+19:23:55 [user-service] [32minfo[39m: [32mRabbitMQ exchanges and queues configured successfully[39m {"version":"1.0.0","environment":"development"}
+19:23:55 [user-service] [32minfo[39m: [32mRabbitMQ exchanges and queues configured[39m {"version":"1.0.0","environment":"development"}
+19:23:55 [user-service] [31merror[39m: [31mPort 3003 is already in use[39m {"version":"1.0.0","environment":"development"}
+[31m[nodemon] app crashed - waiting for file changes before starting...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `ts-node -r tsconfig-paths/register src/index.ts`[39m
+19:24:37 [user-service] [32minfo[39m: [32mEmail templates loaded[39m {"version":"1.0.0","environment":"development","templatesCount":4}
+19:24:37 [user-service] [32minfo[39m: [32mConfiguration validated successfully[39m {"version":"1.0.0","environment":"development"}
+19:24:37 [user-service] [32minfo[39m: [32mPrisma info Starting a postgresql pool with 17 connections.[39m {"version":"1.0.0","environment":"development","target":"quaint::pooled"}
+19:24:38 [user-service] [32minfo[39m: [32mDatabase connection verified[39m {"version":"1.0.0","environment":"development"}
+19:24:38 [user-service] [32minfo[39m: [32mConnected to PostgreSQL database[39m {"version":"1.0.0","environment":"development"}
+19:24:38 [user-service] [32minfo[39m: [32mRedis client connected[39m {"version":"1.0.0","environment":"development"}
+19:24:38 [user-service] [32minfo[39m: [32mRedis client ready[39m {"version":"1.0.0","environment":"development"}
+19:24:38 [user-service] [32minfo[39m: [32mConnected to Redis successfully[39m {"version":"1.0.0","environment":"development"}
+19:24:38 [user-service] [32minfo[39m: [32mConnected to Redis[39m {"version":"1.0.0","environment":"development"}
+19:24:38 [user-service] [32minfo[39m: [32mConnecting to RabbitMQ...[39m {"version":"1.0.0","environment":"development","url":"amqp://***@localhost:5672"}
+19:24:38 [user-service] [32minfo[39m: [32mConnected to RabbitMQ successfully[39m {"version":"1.0.0","environment":"development"}
+19:24:38 [user-service] [32minfo[39m: [32mConnected to RabbitMQ[39m {"version":"1.0.0","environment":"development"}
+19:24:38 [user-service] [32minfo[39m: [32mRabbitMQ exchanges and queues configured successfully[39m {"version":"1.0.0","environment":"development"}
+19:24:38 [user-service] [32minfo[39m: [32mRabbitMQ exchanges and queues configured[39m {"version":"1.0.0","environment":"development"}
+19:24:38 [user-service] [31merror[39m: [31mPort 3003 is already in use[39m {"version":"1.0.0","environment":"development"}
+[31m[nodemon] app crashed - waiting for file changes before starting...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `ts-node -r tsconfig-paths/register src/index.ts`[39m
+19:25:36 [user-service] [32minfo[39m: [32mEmail templates loaded[39m {"version":"1.0.0","environment":"development","templatesCount":4}
+19:25:37 [user-service] [32minfo[39m: [32mConfiguration validated successfully[39m {"version":"1.0.0","environment":"development"}
+19:25:37 [user-service] [32minfo[39m: [32mPrisma info Starting a postgresql pool with 17 connections.[39m {"version":"1.0.0","environment":"development","target":"quaint::pooled"}
+19:25:37 [user-service] [32minfo[39m: [32mDatabase connection verified[39m {"version":"1.0.0","environment":"development"}
+19:25:37 [user-service] [32minfo[39m: [32mConnected to PostgreSQL database[39m {"version":"1.0.0","environment":"development"}
+19:25:37 [user-service] [32minfo[39m: [32mRedis client connected[39m {"version":"1.0.0","environment":"development"}
+19:25:37 [user-service] [32minfo[39m: [32mRedis client ready[39m {"version":"1.0.0","environment":"development"}
+19:25:37 [user-service] [32minfo[39m: [32mConnected to Redis successfully[39m {"version":"1.0.0","environment":"development"}
+19:25:37 [user-service] [32minfo[39m: [32mConnected to Redis[39m {"version":"1.0.0","environment":"development"}
+19:25:37 [user-service] [32minfo[39m: [32mConnecting to RabbitMQ...[39m {"version":"1.0.0","environment":"development","url":"amqp://***@localhost:5672"}
+19:25:37 [user-service] [32minfo[39m: [32mConnected to RabbitMQ successfully[39m {"version":"1.0.0","environment":"development"}
+19:25:37 [user-service] [32minfo[39m: [32mConnected to RabbitMQ[39m {"version":"1.0.0","environment":"development"}
+19:25:37 [user-service] [32minfo[39m: [32mRabbitMQ exchanges and queues configured successfully[39m {"version":"1.0.0","environment":"development"}
+19:25:37 [user-service] [32minfo[39m: [32mRabbitMQ exchanges and queues configured[39m {"version":"1.0.0","environment":"development"}
+19:25:37 [user-service] [31merror[39m: [31mPort 3003 is already in use[39m {"version":"1.0.0","environment":"development"}
+[31m[nodemon] app crashed - waiting for file changes before starting...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `ts-node -r tsconfig-paths/register src/index.ts`[39m
+19:26:01 [user-service] [32minfo[39m: [32mEmail templates loaded[39m {"version":"1.0.0","environment":"development","templatesCount":4}
+19:26:02 [user-service] [32minfo[39m: [32mConfiguration validated successfully[39m {"version":"1.0.0","environment":"development"}
+19:26:02 [user-service] [32minfo[39m: [32mPrisma info Starting a postgresql pool with 17 connections.[39m {"version":"1.0.0","environment":"development","target":"quaint::pooled"}
+19:26:02 [user-service] [32minfo[39m: [32mDatabase connection verified[39m {"version":"1.0.0","environment":"development"}
+19:26:02 [user-service] [32minfo[39m: [32mConnected to PostgreSQL database[39m {"version":"1.0.0","environment":"development"}
+19:26:02 [user-service] [32minfo[39m: [32mRedis client connected[39m {"version":"1.0.0","environment":"development"}
+19:26:02 [user-service] [32minfo[39m: [32mRedis client ready[39m {"version":"1.0.0","environment":"development"}
+19:26:02 [user-service] [32minfo[39m: [32mConnected to Redis successfully[39m {"version":"1.0.0","environment":"development"}
+19:26:02 [user-service] [32minfo[39m: [32mConnected to Redis[39m {"version":"1.0.0","environment":"development"}
+19:26:02 [user-service] [32minfo[39m: [32mConnecting to RabbitMQ...[39m {"version":"1.0.0","environment":"development","url":"amqp://***@localhost:5672"}
+19:26:02 [user-service] [32minfo[39m: [32mConnected to RabbitMQ successfully[39m {"version":"1.0.0","environment":"development"}
+19:26:02 [user-service] [32minfo[39m: [32mConnected to RabbitMQ[39m {"version":"1.0.0","environment":"development"}
+19:26:02 [user-service] [32minfo[39m: [32mRabbitMQ exchanges and queues configured successfully[39m {"version":"1.0.0","environment":"development"}
+19:26:02 [user-service] [32minfo[39m: [32mRabbitMQ exchanges and queues configured[39m {"version":"1.0.0","environment":"development"}
+19:26:02 [user-service] [31merror[39m: [31mPort 3003 is already in use[39m {"version":"1.0.0","environment":"development"}
+[31m[nodemon] app crashed - waiting for file changes before starting...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `ts-node -r tsconfig-paths/register src/index.ts`[39m
+19:27:09 [user-service] [32minfo[39m: [32mEmail templates loaded[39m {"version":"1.0.0","environment":"development","templatesCount":4}
+19:27:10 [user-service] [32minfo[39m: [32mConfiguration validated successfully[39m {"version":"1.0.0","environment":"development"}
+19:27:13 [user-service] [32minfo[39m: [32mPrisma info Starting a postgresql pool with 17 connections.[39m {"version":"1.0.0","environment":"development","target":"quaint::pooled"}
+19:27:13 [user-service] [32minfo[39m: [32mDatabase connection verified[39m {"version":"1.0.0","environment":"development"}
+19:27:13 [user-service] [32minfo[39m: [32mConnected to PostgreSQL database[39m {"version":"1.0.0","environment":"development"}
+19:27:14 [user-service] [32minfo[39m: [32mRedis client connected[39m {"version":"1.0.0","environment":"development"}
+19:27:14 [user-service] [32minfo[39m: [32mRedis client ready[39m {"version":"1.0.0","environment":"development"}
+19:27:14 [user-service] [32minfo[39m: [32mConnected to Redis successfully[39m {"version":"1.0.0","environment":"development"}
+19:27:14 [user-service] [32minfo[39m: [32mConnected to Redis[39m {"version":"1.0.0","environment":"development"}
+19:27:14 [user-service] [32minfo[39m: [32mConnecting to RabbitMQ...[39m {"version":"1.0.0","environment":"development","url":"amqp://***@localhost:5672"}
+19:27:14 [user-service] [32minfo[39m: [32mConnected to RabbitMQ successfully[39m {"version":"1.0.0","environment":"development"}
+19:27:14 [user-service] [32minfo[39m: [32mConnected to RabbitMQ[39m {"version":"1.0.0","environment":"development"}
+19:27:14 [user-service] [32minfo[39m: [32mRabbitMQ exchanges and queues configured successfully[39m {"version":"1.0.0","environment":"development"}
+19:27:14 [user-service] [32minfo[39m: [32mRabbitMQ exchanges and queues configured[39m {"version":"1.0.0","environment":"development"}
+19:27:14 [user-service] [31merror[39m: [31mPort 3003 is already in use[39m {"version":"1.0.0","environment":"development"}
+[31m[nodemon] app crashed - waiting for file changes before starting...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `ts-node -r tsconfig-paths/register src/index.ts`[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `ts-node -r tsconfig-paths/register src/index.ts`[39m
+19:27:29 [user-service] [32minfo[39m: [32mEmail templates loaded[39m {"version":"1.0.0","environment":"development","templatesCount":4}
+19:27:30 [user-service] [32minfo[39m: [32mConfiguration validated successfully[39m {"version":"1.0.0","environment":"development"}
+19:27:30 [user-service] [32minfo[39m: [32mPrisma info Starting a postgresql pool with 17 connections.[39m {"version":"1.0.0","environment":"development","target":"quaint::pooled"}
+19:27:30 [user-service] [32minfo[39m: [32mDatabase connection verified[39m {"version":"1.0.0","environment":"development"}
+19:27:30 [user-service] [32minfo[39m: [32mConnected to PostgreSQL database[39m {"version":"1.0.0","environment":"development"}
+19:27:30 [user-service] [32minfo[39m: [32mRedis client connected[39m {"version":"1.0.0","environment":"development"}
+19:27:30 [user-service] [32minfo[39m: [32mRedis client ready[39m {"version":"1.0.0","environment":"development"}
+19:27:30 [user-service] [32minfo[39m: [32mConnected to Redis successfully[39m {"version":"1.0.0","environment":"development"}
+19:27:30 [user-service] [32minfo[39m: [32mConnected to Redis[39m {"version":"1.0.0","environment":"development"}
+19:27:30 [user-service] [32minfo[39m: [32mConnecting to RabbitMQ...[39m {"version":"1.0.0","environment":"development","url":"amqp://***@localhost:5672"}
+19:27:30 [user-service] [32minfo[39m: [32mConnected to RabbitMQ successfully[39m {"version":"1.0.0","environment":"development"}
+19:27:30 [user-service] [32minfo[39m: [32mConnected to RabbitMQ[39m {"version":"1.0.0","environment":"development"}
+19:27:30 [user-service] [32minfo[39m: [32mRabbitMQ exchanges and queues configured successfully[39m {"version":"1.0.0","environment":"development"}
+19:27:30 [user-service] [32minfo[39m: [32mRabbitMQ exchanges and queues configured[39m {"version":"1.0.0","environment":"development"}
+19:27:30 [user-service] [32minfo[39m: [32mUser Service started successfully[39m {"version":"1.0.0","environment":"development","port":3003,"processId":21638,"nodeVersion":"v24.2.0"}
+19:27:30 [user-service] [32minfo[39m: [32mAPI Documentation available at: http://localhost:3003/api-docs[39m {"version":"1.0.0","environment":"development"}
+19:27:30 [user-service] [32minfo[39m: [32mHealth check available at: http://localhost:3003/health[39m {"version":"1.0.0","environment":"development"}
+19:27:30 [user-service] [32minfo[39m: [32mMetrics available at: http://localhost:3003/metrics[39m {"version":"1.0.0","environment":"development"}
+19:27:33 [user-service] [32minfo[39m: [32mEmail transporter ready[39m {"version":"1.0.0","environment":"development"}
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `ts-node -r tsconfig-paths/register src/index.ts`[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `ts-node -r tsconfig-paths/register src/index.ts`[39m
+19:27:53 [user-service] [32minfo[39m: [32mEmail templates loaded[39m {"version":"1.0.0","environment":"development","templatesCount":4}
+19:27:53 [user-service] [32minfo[39m: [32mConfiguration validated successfully[39m {"version":"1.0.0","environment":"development"}
+19:27:53 [user-service] [32minfo[39m: [32mPrisma info Starting a postgresql pool with 17 connections.[39m {"version":"1.0.0","environment":"development","target":"quaint::pooled"}
+19:27:53 [user-service] [32minfo[39m: [32mDatabase connection verified[39m {"version":"1.0.0","environment":"development"}
+19:27:53 [user-service] [32minfo[39m: [32mConnected to PostgreSQL database[39m {"version":"1.0.0","environment":"development"}
+19:27:53 [user-service] [32minfo[39m: [32mRedis client connected[39m {"version":"1.0.0","environment":"development"}
+19:27:53 [user-service] [32minfo[39m: [32mRedis client ready[39m {"version":"1.0.0","environment":"development"}
+19:27:53 [user-service] [32minfo[39m: [32mConnected to Redis successfully[39m {"version":"1.0.0","environment":"development"}
+19:27:53 [user-service] [32minfo[39m: [32mConnected to Redis[39m {"version":"1.0.0","environment":"development"}
+19:27:53 [user-service] [32minfo[39m: [32mConnecting to RabbitMQ...[39m {"version":"1.0.0","environment":"development","url":"amqp://***@localhost:5672"}
+19:27:54 [user-service] [32minfo[39m: [32mConnected to RabbitMQ successfully[39m {"version":"1.0.0","environment":"development"}
+19:27:54 [user-service] [32minfo[39m: [32mConnected to RabbitMQ[39m {"version":"1.0.0","environment":"development"}
+19:27:54 [user-service] [32minfo[39m: [32mRabbitMQ exchanges and queues configured successfully[39m {"version":"1.0.0","environment":"development"}
+19:27:54 [user-service] [32minfo[39m: [32mRabbitMQ exchanges and queues configured[39m {"version":"1.0.0","environment":"development"}
+19:27:54 [user-service] [32minfo[39m: [32mUser Service started successfully[39m {"version":"1.0.0","environment":"development","port":3003,"processId":25266,"nodeVersion":"v24.2.0"}
+19:27:54 [user-service] [32minfo[39m: [32mAPI Documentation available at: http://localhost:3003/api-docs[39m {"version":"1.0.0","environment":"development"}
+19:27:54 [user-service] [32minfo[39m: [32mHealth check available at: http://localhost:3003/health[39m {"version":"1.0.0","environment":"development"}
+19:27:54 [user-service] [32minfo[39m: [32mMetrics available at: http://localhost:3003/metrics[39m {"version":"1.0.0","environment":"development"}
+19:27:57 [user-service] [32minfo[39m: [32mEmail transporter ready[39m {"version":"1.0.0","environment":"development"}
+19:28:00 [user-service] [3bf69f7e] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:28:00 [user-service] [3bf69f7e] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":79}
+19:28:00 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:28:00 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:28:10 [user-service] [3e497b09] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:28:10 [user-service] [3e497b09] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":16}
+19:28:10 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:28:10 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:28:20 [user-service] [488ef41b] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:28:20 [user-service] [488ef41b] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":12}
+19:28:20 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:28:20 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:28:30 [user-service] [824e02d2] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:28:30 [user-service] [824e02d2] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":7}
+19:28:30 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:28:30 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:28:40 [user-service] [bea05dba] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:28:40 [user-service] [bea05dba] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":15}
+19:28:40 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:28:40 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:28:50 [user-service] [2b72aad1] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:28:50 [user-service] [2b72aad1] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":17}
+19:28:50 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:28:50 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:29:00 [user-service] [ee829f05] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:29:00 [user-service] [ee829f05] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":6}
+19:29:00 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:29:00 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:29:10 [user-service] [90c6ae22] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:29:10 [user-service] [90c6ae22] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":6}
+19:29:10 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:29:10 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:29:20 [user-service] [9cdb39d9] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:29:20 [user-service] [9cdb39d9] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":5}
+19:29:20 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:29:20 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:29:30 [user-service] [a7d9b254] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:29:30 [user-service] [a7d9b254] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":11}
+19:29:30 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:29:30 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:29:40 [user-service] [28659ebf] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:29:40 [user-service] [28659ebf] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":6}
+19:29:40 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:29:40 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:29:50 [user-service] [5a589b74] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:29:50 [user-service] [5a589b74] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":6}
+19:29:50 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:29:50 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+[31m[nodemon] app crashed - waiting for file changes before starting...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `ts-node -r tsconfig-paths/register src/index.ts`[39m
+19:44:35 [user-service] [32minfo[39m: [32mEmail templates loaded[39m {"version":"1.0.0","environment":"development","templatesCount":4}
+19:44:35 [user-service] [32minfo[39m: [32mConfiguration validated successfully[39m {"version":"1.0.0","environment":"development"}
+19:44:35 [user-service] [32minfo[39m: [32mPrisma info Starting a postgresql pool with 17 connections.[39m {"version":"1.0.0","environment":"development","target":"quaint::pooled"}
+19:44:35 [user-service] [32minfo[39m: [32mDatabase connection verified[39m {"version":"1.0.0","environment":"development"}
+19:44:35 [user-service] [32minfo[39m: [32mConnected to PostgreSQL database[39m {"version":"1.0.0","environment":"development"}
+19:44:35 [user-service] [32minfo[39m: [32mRedis client connected[39m {"version":"1.0.0","environment":"development"}
+19:44:35 [user-service] [32minfo[39m: [32mRedis client ready[39m {"version":"1.0.0","environment":"development"}
+19:44:35 [user-service] [32minfo[39m: [32mConnected to Redis successfully[39m {"version":"1.0.0","environment":"development"}
+19:44:35 [user-service] [32minfo[39m: [32mConnected to Redis[39m {"version":"1.0.0","environment":"development"}
+19:44:35 [user-service] [32minfo[39m: [32mConnecting to RabbitMQ...[39m {"version":"1.0.0","environment":"development","url":"amqp://***@localhost:5672"}
+19:44:35 [user-service] [32minfo[39m: [32mConnected to RabbitMQ successfully[39m {"version":"1.0.0","environment":"development"}
+19:44:35 [user-service] [32minfo[39m: [32mConnected to RabbitMQ[39m {"version":"1.0.0","environment":"development"}
+19:44:35 [user-service] [32minfo[39m: [32mRabbitMQ exchanges and queues configured successfully[39m {"version":"1.0.0","environment":"development"}
+19:44:35 [user-service] [32minfo[39m: [32mRabbitMQ exchanges and queues configured[39m {"version":"1.0.0","environment":"development"}
+19:44:35 [user-service] [32minfo[39m: [32mUser Service started successfully[39m {"version":"1.0.0","environment":"development","port":3003,"processId":30703,"nodeVersion":"v24.2.0"}
+19:44:35 [user-service] [32minfo[39m: [32mAPI Documentation available at: http://localhost:3003/api-docs[39m {"version":"1.0.0","environment":"development"}
+19:44:35 [user-service] [32minfo[39m: [32mHealth check available at: http://localhost:3003/health[39m {"version":"1.0.0","environment":"development"}
+19:44:35 [user-service] [32minfo[39m: [32mMetrics available at: http://localhost:3003/metrics[39m {"version":"1.0.0","environment":"development"}
+19:44:39 [user-service] [32minfo[39m: [32mEmail transporter ready[39m {"version":"1.0.0","environment":"development"}
+19:44:39 [user-service] [1fda2ecf] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:44:39 [user-service] [1fda2ecf] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":21}
+19:44:39 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:44:39 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:44:49 [user-service] [d42e7ea1] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:44:49 [user-service] [d42e7ea1] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":19}
+19:44:49 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:44:49 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:44:59 [user-service] [35db2643] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:44:59 [user-service] [35db2643] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":12}
+19:44:59 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:44:59 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:45:09 [user-service] [de2ac00d] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:45:09 [user-service] [de2ac00d] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":13}
+19:45:09 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:45:09 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:45:19 [user-service] [3cb22c7a] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:45:19 [user-service] [3cb22c7a] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":10}
+19:45:19 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:45:19 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:45:29 [user-service] [5a8aa54d] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:45:29 [user-service] [5a8aa54d] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":20}
+19:45:29 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:45:29 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:45:39 [user-service] [7d8c2966] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:45:39 [user-service] [7d8c2966] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":8}
+19:45:39 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:45:39 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:45:49 [user-service] [d3492829] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:45:49 [user-service] [d3492829] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":13}
+19:45:49 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:45:49 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:45:59 [user-service] [a40c6912] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:45:59 [user-service] [a40c6912] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":12}
+19:45:59 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:45:59 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:46:09 [user-service] [168529af] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:46:09 [user-service] [168529af] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":10}
+19:46:09 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:46:09 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:46:19 [user-service] [15e8c4e8] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:46:19 [user-service] [15e8c4e8] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":19}
+19:46:19 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:46:19 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:46:29 [user-service] [c2e03c46] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:46:29 [user-service] [c2e03c46] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":9}
+19:46:29 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:46:29 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:46:39 [user-service] [ae661042] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:46:39 [user-service] [ae661042] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":9}
+19:46:39 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:46:39 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:46:49 [user-service] [2182543c] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:46:49 [user-service] [2182543c] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":6}
+19:46:49 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:46:49 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:46:59 [user-service] [b5b15c0c] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:46:59 [user-service] [b5b15c0c] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":7}
+19:46:59 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:46:59 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:47:09 [user-service] [dde26dc0] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:47:09 [user-service] [dde26dc0] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":12}
+19:47:09 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:47:09 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:47:19 [user-service] [97a329dc] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:47:19 [user-service] [97a329dc] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":5}
+19:47:19 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:47:19 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:47:29 [user-service] [11005852] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:47:29 [user-service] [11005852] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":16}
+19:47:29 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:47:29 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:47:39 [user-service] [e0db4119] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:47:39 [user-service] [e0db4119] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":5}
+19:47:39 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:47:39 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:47:49 [user-service] [77c94141] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:47:49 [user-service] [77c94141] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":12}
+19:47:49 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:47:49 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:47:59 [user-service] [c134a66e] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:47:59 [user-service] [c134a66e] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":9}
+19:47:59 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:47:59 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:48:09 [user-service] [3ca3ee63] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:48:09 [user-service] [3ca3ee63] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":11}
+19:48:09 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:48:09 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:48:19 [user-service] [efccebde] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:48:19 [user-service] [efccebde] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":18}
+19:48:19 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:48:19 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:48:29 [user-service] [fcd87561] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:48:29 [user-service] [fcd87561] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":18}
+19:48:29 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:48:29 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:48:39 [user-service] [0711d1ef] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:48:39 [user-service] [0711d1ef] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":6}
+19:48:39 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:48:39 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:48:49 [user-service] [512c3a18] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:48:49 [user-service] [512c3a18] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":3}
+19:48:49 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:48:49 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:48:59 [user-service] [22ffdc2f] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:48:59 [user-service] [22ffdc2f] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":20}
+19:48:59 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:48:59 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:49:09 [user-service] [fc618559] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:49:09 [user-service] [fc618559] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":7}
+19:49:09 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:49:09 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:49:19 [user-service] [36c7a971] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:49:19 [user-service] [36c7a971] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":13}
+19:49:19 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:49:19 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:49:29 [user-service] [756d73e4] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:49:29 [user-service] [756d73e4] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":12}
+19:49:29 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:49:29 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:49:39 [user-service] [cd7c5c39] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:49:39 [user-service] [cd7c5c39] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":22}
+19:49:39 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:49:39 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:49:49 [user-service] [771f35f6] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:49:49 [user-service] [771f35f6] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":8}
+19:49:49 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:49:49 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:49:59 [user-service] [ef091a47] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:49:59 [user-service] [ef091a47] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":10}
+19:49:59 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:49:59 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:50:09 [user-service] [91fbe008] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:50:09 [user-service] [91fbe008] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":15}
+19:50:09 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:50:09 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:50:19 [user-service] [1b61ce4d] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:50:19 [user-service] [1b61ce4d] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":10}
+19:50:19 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:50:19 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:50:29 [user-service] [c8157785] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:50:29 [user-service] [c8157785] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":8}
+19:50:29 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:50:29 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:50:39 [user-service] [238be416] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:50:39 [user-service] [238be416] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":7}
+19:50:39 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:50:39 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:50:49 [user-service] [9b9ee52a] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:50:49 [user-service] [9b9ee52a] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":7}
+19:50:49 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:50:49 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:50:59 [user-service] [a4ba2adf] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:50:59 [user-service] [a4ba2adf] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":9}
+19:50:59 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:50:59 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:51:09 [user-service] [23d745cc] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:51:09 [user-service] [23d745cc] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":8}
+19:51:09 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:51:09 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:51:19 [user-service] [90079ea5] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:51:19 [user-service] [90079ea5] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":20}
+19:51:19 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:51:19 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:51:29 [user-service] [eceeec08] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:51:29 [user-service] [eceeec08] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":8}
+19:51:29 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:51:29 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:51:39 [user-service] [f20d1f1d] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:51:39 [user-service] [f20d1f1d] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":7}
+19:51:39 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:51:39 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:51:49 [user-service] [d71d5da7] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:51:49 [user-service] [d71d5da7] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":32}
+19:51:49 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:51:49 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:51:59 [user-service] [aeedbb6d] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:51:59 [user-service] [aeedbb6d] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":6}
+19:51:59 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:51:59 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:52:09 [user-service] [908c43cf] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:52:09 [user-service] [908c43cf] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":10}
+19:52:09 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:52:09 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:52:19 [user-service] [e9e5ca9f] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:52:19 [user-service] [e9e5ca9f] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":38}
+19:52:19 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:52:19 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:52:29 [user-service] [9da38965] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:52:29 [user-service] [9da38965] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":20}
+19:52:29 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:52:29 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:52:39 [user-service] [edcd3517] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:52:39 [user-service] [edcd3517] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":12}
+19:52:39 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:52:39 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:52:49 [user-service] [8b194d1e] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:52:49 [user-service] [8b194d1e] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":20}
+19:52:49 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:52:49 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:52:59 [user-service] [c4df459d] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:52:59 [user-service] [c4df459d] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":17}
+19:52:59 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:52:59 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:53:09 [user-service] [ab6cab80] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:53:09 [user-service] [ab6cab80] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":12}
+19:53:09 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:53:09 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:53:19 [user-service] [a48f0bf7] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:53:19 [user-service] [a48f0bf7] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":9}
+19:53:19 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:53:19 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:53:29 [user-service] [c74a417d] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:53:29 [user-service] [c74a417d] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":12}
+19:53:29 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:53:29 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:53:39 [user-service] [2f99d15d] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:53:39 [user-service] [2f99d15d] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":10}
+19:53:39 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:53:39 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:53:49 [user-service] [1fd8ef9b] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:53:49 [user-service] [1fd8ef9b] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":14}
+19:53:49 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:53:49 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:53:59 [user-service] [b938573a] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:53:59 [user-service] [b938573a] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":11}
+19:53:59 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:53:59 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:54:09 [user-service] [4ccdd45f] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:54:09 [user-service] [4ccdd45f] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":10}
+19:54:09 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:54:09 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+19:54:19 [user-service] [4cd1fb00] [32minfo[39m: [32mRequest started[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","ip":"127.0.0.1","userAgent":"Prometheus/2.47.2"}
+19:54:19 [user-service] [4cd1fb00] [32minfo[39m: [32mRequest completed[39m {"version":"1.0.0","environment":"development","method":"GET","url":"/metrics?format=prometheus","statusCode":200,"duration":11}
+19:54:19 [user-service] [32minfo[39m: [32m127.0.0.1 - - [02/Jan/2026:00:54:19 +0000] "GET /metrics?format=prometheus HTTP/1.1" 200 - "-" "Prometheus/2.47.2"[39m {"version":"1.0.0","environment":"development"}
+[31m[nodemon] app crashed - waiting for file changes before starting...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `ts-node -r tsconfig-paths/register src/index.ts`[39m
+20:02:59 [user-service] [32minfo[39m: [32mEmail templates loaded[39m {"version":"1.0.0","environment":"development","templatesCount":4}
+20:03:00 [user-service] [33mwarn[39m: [33mCould not load API documentation[39m {"version":"1.0.0","environment":"development","error":"Unable to parse."}
+20:03:00 [user-service] [32minfo[39m: [32mConfiguration validated successfully[39m {"version":"1.0.0","environment":"development"}
+20:03:00 [user-service] [32minfo[39m: [32mPrisma info Starting a postgresql pool with 17 connections.[39m {"version":"1.0.0","environment":"development","target":"quaint::pooled"}
+20:03:00 [user-service] [32minfo[39m: [32mDatabase connection verified[39m {"version":"1.0.0","environment":"development"}
+20:03:00 [user-service] [32minfo[39m: [32mConnected to PostgreSQL database[39m {"version":"1.0.0","environment":"development"}
+20:03:00 [user-service] [32minfo[39m: [32mRedis client connected[39m {"version":"1.0.0","environment":"development"}
+20:03:00 [user-service] [32minfo[39m: [32mRedis client ready[39m {"version":"1.0.0","environment":"development"}
+20:03:00 [user-service] [32minfo[39m: [32mConnected to Redis successfully[39m {"version":"1.0.0","environment":"development"}
+20:03:00 [user-service] [32minfo[39m: [32mConnected to Redis[39m {"version":"1.0.0","environment":"development"}
+20:03:00 [user-service] [32minfo[39m: [32mConnecting to RabbitMQ...[39m {"version":"1.0.0","environment":"development","url":"amqp://***@localhost:5672"}
+20:03:00 [user-service] [31merror[39m: [31mFailed to connect to RabbitMQ[39m {"version":"1.0.0","environment":"development","error":"Handshake terminated by server: 403 (ACCESS-REFUSED) with message \"ACCESS_REFUSED - Login was refused using authentication mechanism PLAIN. For details see the broker logfile.\"","attempt":1}
+20:03:00 [user-service] [32minfo[39m: [32mRetrying RabbitMQ connection in 5000ms...[39m {"version":"1.0.0","environment":"development"}
+20:03:00 [user-service] [32minfo[39m: [32mConnected to RabbitMQ[39m {"version":"1.0.0","environment":"development"}
+20:03:00 [user-service] [33mwarn[39m: [33mFailed to connect to RabbitMQ - continuing without message queue[39m {"version":"1.0.0","environment":"development","error":"RabbitMQ channel not available"}
+20:03:00 [user-service] [32minfo[39m: [32mUser service will operate without RabbitMQ functionality[39m {"version":"1.0.0","environment":"development"}
+20:03:00 [user-service] [31merror[39m: [31mPort 3003 is already in use[39m {"version":"1.0.0","environment":"development"}
+[31m[nodemon] app crashed - waiting for file changes before starting...[39m
+npm error Lifecycle script `dev` failed with error:
+npm error code 143
+npm error path /Users/salamaziz/Documents/workspace/project-1/cloudmart/services/user-service
+npm error workspace @cloudmart/user-service@1.0.0
+npm error location /Users/salamaziz/Documents/workspace/project-1/cloudmart/services/user-service
+npm error command failed
+npm error command sh -c nodemon -r tsconfig-paths/register --exec ts-node src/index.ts

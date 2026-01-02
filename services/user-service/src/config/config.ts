@@ -244,7 +244,7 @@ const config: Config = {
   },
 
   rabbitmq: {
-    url: process.env.RABBITMQ_URL || "amqp://guest:guest@localhost:5672",
+    url: process.env.RABBITMQ_URL || "amqp://admin:admin123@localhost:5672",
     exchanges: {
       userEvents: process.env.RABBITMQ_USER_EVENTS_EXCHANGE || "user.events",
       notifications:

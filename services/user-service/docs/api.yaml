@@ -338,6 +338,282 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
 
+        /api/v1/auth/verify-email:
+          post:
+            tags:
+              - Authentication
+            summary: Verify email address
+            description: Verifies user email using token from verification email
+            operationId: verifyEmail
+            requestBody:
+              required: true
+              content:
+                application/json:
+                  schema:
+                    type: object
+                    required:
+                      - token
+                    properties:
+                      token:
+                        type: string
+                        example: "abc123def456ghi789"
+                        description: Email verification token from email
+            responses:
+              '200':
+                description: Email verified successfully
+                content:
+                  application/json:
+                    schema:
+                      type: object
+                      properties:
+                        message:
+                          type: string
+                          example: "Email verified successfully"
+                        user:
+                          $ref: '#/components/schemas/PublicUser'
+              '400':
+                description: Invalid or expired token
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/Error'
+
+        /api/v1/auth/resend-verification:
+          post:
+            tags:
+              - Authentication
+            summary: Resend verification email
+            description: Sends a new email verification link to user
+            operationId: resendVerification
+            requestBody:
+              required: true
+              content:
+                application/json:
+                  schema:
+                    type: object
+                    required:
+                      - email
+                    properties:
+                      email:
+                        type: string
+                        format: email
+                        example: "john.doe@example.com"
+            responses:
+              '200':
+                description: Verification email sent
+                content:
+                  application/json:
+                    schema:
+                      type: object
+                      properties:
+                        message:
+                          type: string
+                          example: "Verification email sent"
+              '429':
+                description: Too many verification requests
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/Error'
+
+              /api/v1/users:
+                get:
+                  tags:
+                    - Users
+                  summary: List all users (Admin only)
+                  description: Returns paginated list of all users with filtering options
+                  operationId: listAllUsers
+                  security:
+                    - bearerAuth: []
+                  parameters:
+                    - name: page
+                      in: query
+                      schema:
+                        type: integer
+                        minimum: 1
+                        default: 1
+                    - name: limit
+                      in: query
+                      schema:
+                        type: integer
+                        minimum: 1
+                        maximum: 100
+                        default: 20
+                    - name: search
+                      in: query
+                      schema:
+                        type: string
+                      description: Search by email, first name, or last name
+                    - name: role
+                      in: query
+                      schema:
+                        type: string
+                        enum: [USER, ADMIN, MODERATOR, STAFF, SUPER_ADMIN]
+                    - name: isActive
+                      in: query
+                      schema:
+                        type: boolean
+                    - name: emailVerified
+                      in: query
+                      schema:
+                        type: boolean
+                    - name: sortBy
+                      in: query
+                      schema:
+                        type: string
+                        enum: [createdAt, updatedAt, email, firstName, lastName]
+                        default: createdAt
+                    - name: sortOrder
+                      in: query
+                      schema:
+                        type: string
+                        enum: [asc, desc]
+                        default: desc
+                  responses:
+                    '200':
+                      description: Users retrieved successfully
+                      content:
+                        application/json:
+                          schema:
+                            type: object
+                            properties:
+                              data:
+                                type: array
+                                items:
+                                  $ref: '#/components/schemas/PublicUser'
+                              meta:
+                                $ref: '#/components/schemas/PaginationMeta'
+                    '401':
+                      description: Authentication required
+                      content:
+                        application/json:
+                          schema:
+                            $ref: '#/components/schemas/Error'
+                    '403':
+                      description: Admin access required
+                      content:
+                        application/json:
+                          schema:
+                            $ref: '#/components/schemas/Error'
+
+        /api/v1/auth/2fa/setup:
+          post:
+            tags:
+              - Authentication
+            summary: Setup two-factor authentication
+            description: Generates QR code and backup codes for 2FA setup
+            operationId: setup2FA
+            security:
+              - bearerAuth: []
+            responses:
+              '200':
+                description: 2FA setup data
+                content:
+                  application/json:
+                    schema:
+                      type: object
+                      properties:
+                        qrCode:
+                          type: string
+                          description: Base64 encoded QR code image
+                        secret:
+                          type: string
+                          example: "JBSWY3DPEHPK3PXP"
+                        backupCodes:
+                          type: array
+                          items:
+                            type: string
+                          example: ["12345678", "87654321"]
+              '401':
+                description: Authentication required
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/Error'
+
+        /api/v1/auth/2fa/verify:
+          post:
+            tags:
+              - Authentication
+            summary: Verify and enable 2FA
+            description: Verifies TOTP code and enables 2FA for user
+            operationId: verify2FA
+            security:
+              - bearerAuth: []
+            requestBody:
+              required: true
+              content:
+                application/json:
+                  schema:
+                    type: object
+                    required:
+                      - code
+                    properties:
+                      code:
+                        type: string
+                        example: "123456"
+                        description: 6-digit TOTP code
+            responses:
+              '200':
+                description: 2FA enabled successfully
+                content:
+                  application/json:
+                    schema:
+                      type: object
+                      properties:
+                        message:
+                          type: string
+                          example: "Two-factor authentication enabled"
+              '400':
+                description: Invalid TOTP code
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/Error'
+
+        /api/v1/auth/2fa/disable:
+          post:
+            tags:
+              - Authentication
+            summary: Disable two-factor authentication
+            description: Disables 2FA for user account
+            operationId: disable2FA
+            security:
+              - bearerAuth: []
+            requestBody:
+              required: true
+              content:
+                application/json:
+                  schema:
+                    type: object
+                    required:
+                      - password
+                    properties:
+                      password:
+                        type: string
+                        example: "mypassword123"
+                      code:
+                        type: string
+                        example: "123456"
+                        description: Current TOTP code or backup code
+            responses:
+              '200':
+                description: 2FA disabled successfully
+                content:
+                  application/json:
+                    schema:
+                      type: object
+                      properties:
+                        message:
+                          type: string
+                          example: "Two-factor authentication disabled"
+              '400':
+                description: Invalid credentials
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/Error'
+
   /api/v1/auth/forgot-password:
     post:
       tags:
@@ -520,6 +796,696 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+
+          put:
+            tags:
+              - Users
+            summary: Update user information
+            description: Updates basic user information (name, phone, avatar)
+            operationId: updateUser
+            security:
+              - bearerAuth: []
+            parameters:
+              - name: userId
+                in: path
+                required: true
+                schema:
+                  type: string
+                  format: uuid
+            requestBody:
+              required: true
+              content:
+                application/json:
+                  schema:
+                    type: object
+                    properties:
+                      firstName:
+                        type: string
+                        maxLength: 50
+                      lastName:
+                        type: string
+                        maxLength: 50
+                      phone:
+                        type: string
+                      avatar:
+                        type: string
+                        format: uri
+            responses:
+              '200':
+                description: User updated successfully
+                content:
+                  application/json:
+                    schema:
+                      type: object
+                      properties:
+                        message:
+                          type: string
+                          example: "User updated successfully"
+                        data:
+                          $ref: '#/components/schemas/PublicUser'
+              '400':
+                description: Invalid input data
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/Error'
+              '401':
+                description: Authentication required
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/Error'
+              '403':
+                description: Insufficient permissions
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/Error'
+              '404':
+                description: User not found
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/Error'
+
+                post:
+                  tags:
+                    - Admin
+                  summary: Create user (Admin only)
+                  description: Creates a new user account as admin
+                  operationId: createUserAsAdmin
+                  security:
+                    - bearerAuth: []
+                  requestBody:
+                    required: true
+                    content:
+                      application/json:
+                        schema:
+                          type: object
+                          required:
+                            - email
+                            - firstName
+                            - lastName
+                            - password
+                          properties:
+                            email:
+                              type: string
+                              format: email
+                            firstName:
+                              type: string
+                              maxLength: 50
+                            lastName:
+                              type: string
+                              maxLength: 50
+                            password:
+                              type: string
+                              minLength: 8
+                            role:
+                              type: string
+                              enum: [USER, ADMIN, MODERATOR, STAFF]
+                              default: USER
+                            permissions:
+                              type: array
+                              items:
+                                type: string
+                            emailVerified:
+                              type: boolean
+                              default: false
+                            sendWelcomeEmail:
+                              type: boolean
+                              default: true
+                  responses:
+                    '201':
+                      description: User created successfully
+                      content:
+                        application/json:
+                          schema:
+                            type: object
+                            properties:
+                              message:
+                                type: string
+                              data:
+                                $ref: '#/components/schemas/PublicUser'
+                    '409':
+                      description: User already exists
+                      content:
+                        application/json:
+                          schema:
+                            $ref: '#/components/schemas/Error'
+                    '403':
+                      description: Admin access required
+                      content:
+                        application/json:
+                          schema:
+                            $ref: '#/components/schemas/Error'
+
+              /api/v1/admin/users/bulk-actions:
+                post:
+                  tags:
+                    - Admin
+                  summary: Bulk user actions
+                  description: Performs bulk operations on multiple users
+                  operationId: bulkUserActions
+                  security:
+                    - bearerAuth: []
+                  requestBody:
+                    required: true
+                    content:
+                      application/json:
+                        schema:
+                          type: object
+                          required:
+                            - action
+                            - userIds
+                          properties:
+                            action:
+                              type: string
+                              enum: [activate, deactivate, delete, verify-email, send-email]
+                            userIds:
+                              type: array
+                              items:
+                                type: string
+                                format: uuid
+                              maxItems: 100
+                            reason:
+                              type: string
+                              maxLength: 500
+                            emailTemplate:
+                              type: string
+                  responses:
+                    '200':
+                      description: Bulk action completed
+                      content:
+                        application/json:
+                          schema:
+                            type: object
+                            properties:
+                              message:
+                                type: string
+                              data:
+                                type: object
+                                properties:
+                                  action:
+                                    type: string
+                                  totalRequested:
+                                    type: integer
+                                  processed:
+                                    type: integer
+                                  failed:
+                                    type: integer
+                                  failures:
+                                    type: array
+                                    items:
+                                      type: object
+                    '403':
+                      description: Admin access required
+                      content:
+                        application/json:
+                          schema:
+                            $ref: '#/components/schemas/Error'
+
+              /api/v1/admin/audit-logs:
+                get:
+                  tags:
+                    - Admin
+                  summary: Get audit logs
+                  description: Returns paginated audit log entries
+                  operationId: getAuditLogs
+                  security:
+                    - bearerAuth: []
+                  parameters:
+                    - name: page
+                      in: query
+                      schema:
+                        type: integer
+                        minimum: 1
+                        default: 1
+                    - name: limit
+                      in: query
+                      schema:
+                        type: integer
+                        minimum: 1
+                        maximum: 100
+                        default: 50
+                    - name: userId
+                      in: query
+                      schema:
+                        type: string
+                        format: uuid
+                    - name: action
+                      in: query
+                      schema:
+                        type: string
+                    - name: resource
+                      in: query
+                      schema:
+                        type: string
+                    - name: severity
+                      in: query
+                      schema:
+                        type: string
+                        enum: [DEBUG, INFO, WARN, ERROR, CRITICAL]
+                    - name: startDate
+                      in: query
+                      schema:
+                        type: string
+                        format: date-time
+                    - name: endDate
+                      in: query
+                      schema:
+                        type: string
+                        format: date-time
+                  responses:
+                    '200':
+                      description: Audit logs retrieved successfully
+                      content:
+                        application/json:
+                          schema:
+                            type: object
+                            properties:
+                              data:
+                                type: array
+                                items:
+                                  $ref: '#/components/schemas/AuditLog'
+                              meta:
+                                $ref: '#/components/schemas/PaginationMeta'
+                    '403':
+                      description: Admin access required
+                      content:
+                        application/json:
+                          schema:
+                            $ref: '#/components/schemas/Error'
+
+              /api/v1/admin/system-health:
+                get:
+                  tags:
+                    - Admin
+                  summary: System health metrics
+                  description: Returns detailed system health information (Super Admin only)
+                  operationId: getSystemHealth
+                  security:
+                    - bearerAuth: []
+                  responses:
+                    '200':
+                      description: System health retrieved
+                      content:
+                        application/json:
+                          schema:
+                            type: object
+                            properties:
+                              data:
+                                $ref: '#/components/schemas/SystemHealth'
+                    '403':
+                      description: Super Admin access required
+                      content:
+                        application/json:
+                          schema:
+                            $ref: '#/components/schemas/Error'
+
+              /api/v1/admin/maintenance-mode:
+                post:
+                  tags:
+                    - Admin
+                  summary: Toggle maintenance mode
+                  description: Enables or disables maintenance mode (Super Admin only)
+                  operationId: toggleMaintenanceMode
+                  security:
+                    - bearerAuth: []
+                  requestBody:
+                    required: true
+                    content:
+                      application/json:
+                        schema:
+                          type: object
+                          required:
+                            - enabled
+                          properties:
+                            enabled:
+                              type: boolean
+                            message:
+                              type: string
+                              maxLength: 500
+                            estimatedDuration:
+                              type: integer
+                              description: Estimated duration in minutes
+                  responses:
+                    '200':
+                      description: Maintenance mode toggled
+                      content:
+                        application/json:
+                          schema:
+                            type: object
+                            properties:
+                              message:
+                                type: string
+                              data:
+                                type: object
+                                properties:
+                                  enabled:
+                                    type: boolean
+                                  message:
+                                    type: string
+                                  estimatedDuration:
+                                    type: integer
+                                  setAt:
+                                    type: string
+                                    format: date-time
+                                  setBy:
+                                    type: string
+                                    format: uuid
+                    '403':
+                      description: Super Admin access required
+                      content:
+                        application/json:
+                          schema:
+                            $ref: '#/components/schemas/Error'
+
+              /api/v1/admin/reports/users:
+                get:
+                  tags:
+                    - Admin
+                  summary: Generate user reports
+                  description: Generates comprehensive user reports in JSON or CSV format
+                  operationId: generateUserReports
+                  security:
+                    - bearerAuth: []
+                  parameters:
+                    - name: format
+                      in: query
+                      schema:
+                        type: string
+                        enum: [json, csv]
+                        default: json
+                    - name: period
+                      in: query
+                      schema:
+                        type: string
+                        enum: [7d, 30d, 90d, 1y, all]
+                        default: 30d
+                    - name: includeInactive
+                      in: query
+                      schema:
+                        type: boolean
+                        default: false
+                  responses:
+                    '200':
+                      description: Report generated successfully
+                      content:
+                        application/json:
+                          schema:
+                            type: object
+                            properties:
+                              data:
+                                type: array
+                                items:
+                                  $ref: '#/components/schemas/UserReport'
+                              meta:
+                                type: object
+                                properties:
+                                  period:
+                                    type: string
+                                  includeInactive:
+                                    type: boolean
+                                  count:
+                                    type: integer
+                                  generatedAt:
+                                    type: string
+                                    format: date-time
+                                  generatedBy:
+                                    type: string
+                                    format: uuid
+                        text/csv:
+                          schema:
+                            type: string
+                    '403':
+                      description: Admin access required
+                      content:
+                        application/json:
+                          schema:
+                            $ref: '#/components/schemas/Error'
+
+          delete:
+            tags:
+              - Users
+            summary: Delete user account (Admin only)
+            description: Soft deletes user account and anonymizes data
+            operationId: deleteUser
+            security:
+              - bearerAuth: []
+            parameters:
+              - name: userId
+                in: path
+                required: true
+                schema:
+                  type: string
+                  format: uuid
+            requestBody:
+              required: true
+              content:
+                application/json:
+                  schema:
+                    type: object
+                    required:
+                      - confirmEmail
+                    properties:
+                      reason:
+                        type: string
+                        maxLength: 500
+                      confirmEmail:
+                        type: string
+                        format: email
+                        description: Must match user's email for confirmation
+            responses:
+              '200':
+                description: User deleted successfully
+                content:
+                  application/json:
+                    schema:
+                      type: object
+                      properties:
+                        message:
+                          type: string
+                          example: "User account deleted successfully"
+                        data:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              format: uuid
+                            email:
+                              type: string
+                              format: email
+                            deletedAt:
+                              type: string
+                              format: date-time
+              '400':
+                description: Invalid request or email mismatch
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/Error'
+              '403':
+                description: Admin access required
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/Error'
+
+        /api/v1/users/{userId}/status:
+          patch:
+            tags:
+              - Users
+            summary: Update user status (Admin only)
+            description: Activate or deactivate user account
+            operationId: updateUserStatus
+            security:
+              - bearerAuth: []
+            parameters:
+              - name: userId
+                in: path
+                required: true
+                schema:
+                  type: string
+                  format: uuid
+            requestBody:
+              required: true
+              content:
+                application/json:
+                  schema:
+                    type: object
+                    required:
+                      - isActive
+                    properties:
+                      isActive:
+                        type: boolean
+                      reason:
+                        type: string
+                        maxLength: 500
+            responses:
+              '200':
+                description: User status updated
+                content:
+                  application/json:
+                    schema:
+                      type: object
+                      properties:
+                        message:
+                          type: string
+                        data:
+                          $ref: '#/components/schemas/PublicUser'
+              '403':
+                description: Admin access required
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/Error'
+
+        /api/v1/users/{userId}/role:
+          patch:
+            tags:
+              - Users
+            summary: Update user role (Admin only)
+            description: Changes user role and permissions
+            operationId: updateUserRole
+            security:
+              - bearerAuth: []
+            parameters:
+              - name: userId
+                in: path
+                required: true
+                schema:
+                  type: string
+                  format: uuid
+            requestBody:
+              required: true
+              content:
+                application/json:
+                  schema:
+                    type: object
+                    required:
+                      - role
+                    properties:
+                      role:
+                        type: string
+                        enum: [USER, ADMIN, MODERATOR, STAFF, SUPER_ADMIN]
+                      permissions:
+                        type: array
+                        items:
+                          type: string
+            responses:
+              '200':
+                description: User role updated
+                content:
+                  application/json:
+                    schema:
+                      type: object
+                      properties:
+                        message:
+                          type: string
+                        data:
+                          $ref: '#/components/schemas/PublicUser'
+              '403':
+                description: Admin access required
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/Error'
+
+        /api/v1/users/{userId}/change-password:
+          post:
+            tags:
+              - Users
+            summary: Change user password
+            description: Changes user password with current password verification
+            operationId: changeUserPassword
+            security:
+              - bearerAuth: []
+            parameters:
+              - name: userId
+                in: path
+                required: true
+                schema:
+                  type: string
+                  format: uuid
+            requestBody:
+              required: true
+              content:
+                application/json:
+                  schema:
+                    type: object
+                    required:
+                      - currentPassword
+                      - newPassword
+                      - confirmPassword
+                    properties:
+                      currentPassword:
+                        type: string
+                      newPassword:
+                        type: string
+                        minLength: 8
+                      confirmPassword:
+                        type: string
+            responses:
+              '200':
+                description: Password changed successfully
+                content:
+                  application/json:
+                    schema:
+                      type: object
+                      properties:
+                        message:
+                          type: string
+                          example: "Password changed successfully"
+                        data:
+                          type: object
+                          properties:
+                            sessionRevoked:
+                              type: boolean
+              '400':
+                description: Invalid current password or passwords don't match
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/Error'
+
+        /api/v1/users/{userId}/sessions:
+          delete:
+            tags:
+              - Users
+            summary: Revoke user sessions
+            description: Revokes all or other user sessions
+            operationId: revokeUserSessions
+            security:
+              - bearerAuth: []
+            parameters:
+              - name: userId
+                in: path
+                required: true
+                schema:
+                  type: string
+                  format: uuid
+              - name: excludeCurrent
+                in: query
+                schema:
+                  type: boolean
+                  default: true
+            responses:
+              '200':
+                description: Sessions revoked successfully
+                content:
+                  application/json:
+                    schema:
+                      type: object
+                      properties:
+                        message:
+                          type: string
+                        data:
+                          type: object
+                          properties:
+                            revokedCount:
+                              type: integer
+                            excludedCurrent:
+                              type: boolean
 
   /api/v1/users/change-password:
     post:
@@ -813,6 +1779,985 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
 
+  /api/v1/profile/{userId}:
+    get:
+      tags:
+        - Profile
+      summary: Get user profile
+      description: Returns user profile information
+      operationId: getUserProfileById
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Profile retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/UserProfile'
+        '404':
+          description: Profile not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    post:
+      tags:
+        - Profile
+      summary: Create user profile
+      description: Creates a new user profile
+      operationId: createUserProfile
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileInput'
+      responses:
+        '201':
+          description: Profile created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/UserProfile'
+        '409':
+          description: Profile already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    put:
+      tags:
+        - Profile
+      summary: Update user profile
+      description: Updates existing user profile
+      operationId: updateUserProfileById
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileInput'
+      responses:
+        '200':
+          description: Profile updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/UserProfile'
+        '404':
+          description: Profile not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    delete:
+      tags:
+        - Profile
+      summary: Delete user profile
+      description: Deletes user profile data
+      operationId: deleteUserProfile
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Profile deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      userId:
+                        type: string
+                        format: uuid
+                      deletedAt:
+                        type: string
+                        format: date-time
+
+  /api/v1/profile/{userId}/preferences:
+    patch:
+      tags:
+        - Profile
+      summary: Update user preferences
+      description: Updates user preferences like theme, language, etc.
+      operationId: updateUserPreferences
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                notifications:
+                  type: object
+                privacy:
+                  type: object
+                theme:
+                  type: string
+                  enum: [light, dark, auto]
+                language:
+                  type: string
+                currency:
+                  type: string
+                timezone:
+                  type: string
+      responses:
+        '200':
+          description: Preferences updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: object
+
+  /api/v1/profile/{userId}/privacy:
+    patch:
+      tags:
+        - Profile
+      summary: Update privacy settings
+      description: Updates user privacy settings
+      operationId: updatePrivacySettings
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                showEmail:
+                  type: boolean
+                showPhone:
+                  type: boolean
+                showDateOfBirth:
+                  type: boolean
+                showLocation:
+                  type: boolean
+                allowSearchByEmail:
+                  type: boolean
+                allowFriendRequests:
+                  type: boolean
+      responses:
+        '200':
+          description: Privacy settings updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: object
+
+  /api/v1/addresses/{userId}:
+    get:
+      tags:
+        - Addresses
+      summary: Get user addresses
+      description: Returns all addresses for a specific user
+      operationId: getUserAddressesById
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [SHIPPING, BILLING, BOTH]
+        - name: isDefault
+          in: query
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: Addresses retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Address'
+                  meta:
+                    type: object
+                    properties:
+                      count:
+                        type: integer
+
+    post:
+      tags:
+        - Addresses
+      summary: Create new address
+      description: Creates a new address for the user
+      operationId: createUserAddress
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressInput'
+      responses:
+        '201':
+          description: Address created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Address'
+        '400':
+          description: Address limit exceeded or invalid data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/addresses/{userId}/{addressId}:
+    get:
+      tags:
+        - Addresses
+      summary: Get specific address
+      description: Returns a specific address by ID
+      operationId: getSpecificAddress
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: addressId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Address retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Address'
+        '404':
+          description: Address not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    put:
+      tags:
+        - Addresses
+      summary: Update address
+      description: Updates an existing address
+      operationId: updateSpecificAddress
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: addressId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressInput'
+      responses:
+        '200':
+          description: Address updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Address'
+
+    delete:
+      tags:
+        - Addresses
+      summary: Delete address
+      description: Deletes a specific address
+      operationId: deleteSpecificAddress
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: addressId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Address deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      addressId:
+                        type: string
+                        format: uuid
+                      deletedAt:
+                        type: string
+                        format: date-time
+
+  /api/v1/addresses/{userId}/{addressId}/default:
+    patch:
+      tags:
+        - Addresses
+      summary: Set address as default
+      description: Sets an address as the default for its type
+      operationId: setDefaultAddress
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: addressId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Default address set successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Address'
+
+  /api/v1/addresses/{userId}/{addressId}/validate:
+    patch:
+      tags:
+        - Addresses
+      summary: Validate address
+      description: Validates address using external service
+      operationId: validateAddress
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: addressId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Address validated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Address'
+
+  /api/v1/notifications/{userId}:
+    get:
+      tags:
+        - Notifications
+      summary: Get user notifications
+      description: Returns paginated list of user notifications
+      operationId: getUserNotifications
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: read
+          in: query
+          schema:
+            type: boolean
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [SYSTEM, ORDER, PAYMENT, PROMOTION, SECURITY, NEWSLETTER, PRODUCT_UPDATE, ACCOUNT]
+        - name: priority
+          in: query
+          schema:
+            type: string
+            enum: [LOW, NORMAL, HIGH, URGENT]
+        - name: startDate
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: endDate
+          in: query
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: Notifications retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Notification'
+                  meta:
+                    allOf:
+                      - $ref: '#/components/schemas/PaginationMeta'
+                      - type: object
+                        properties:
+                          unreadCount:
+                            type: integer
+
+    post:
+      tags:
+        - Notifications
+      summary: Create notification (Admin only)
+      description: Creates a new notification for the user
+      operationId: createUserNotification
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationInput'
+      responses:
+        '201':
+          description: Notification created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Notification'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/notifications/{userId}/{notificationId}:
+    get:
+      tags:
+        - Notifications
+      summary: Get specific notification
+      description: Returns a specific notification and marks it as read
+      operationId: getSpecificNotification
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: notificationId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Notification retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Notification'
+        '404':
+          description: Notification not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    delete:
+      tags:
+        - Notifications
+      summary: Delete notification
+      description: Deletes a specific notification
+      operationId: deleteNotification
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: notificationId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Notification deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      notificationId:
+                        type: string
+                        format: uuid
+                      deletedAt:
+                        type: string
+                        format: date-time
+
+  /api/v1/notifications/{userId}/{notificationId}/read:
+    patch:
+      tags:
+        - Notifications
+      summary: Mark notification as read
+      description: Marks a specific notification as read
+      operationId: markNotificationRead
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: notificationId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Notification marked as read
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Notification'
+
+  /api/v1/notifications/{userId}/mark-all-read:
+    patch:
+      tags:
+        - Notifications
+      summary: Mark all notifications as read
+      description: Marks all user notifications as read
+      operationId: markAllNotificationsRead
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: All notifications marked as read
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      updatedCount:
+                        type: integer
+
+  /api/v1/notifications/bulk/{userId}:
+    post:
+      tags:
+        - Notifications
+      summary: Bulk notification actions
+      description: Performs bulk actions on multiple notifications
+      operationId: bulkNotificationActions
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - action
+                - notificationIds
+              properties:
+                action:
+                  type: string
+                  enum: [mark-read, mark-unread, delete]
+                notificationIds:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+                  maxItems: 100
+                filter:
+                  type: object
+      responses:
+        '200':
+          description: Bulk action completed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      action:
+                        type: string
+                      affectedCount:
+                        type: integer
+                      requestedCount:
+                        type: integer
+
+  /api/v1/notifications/{userId}/stats:
+    get:
+      tags:
+        - Notifications
+      summary: Get notification statistics
+      description: Returns statistics about user notifications
+      operationId: getNotificationStats
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Notification statistics retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/NotificationStats'
+
+  /api/v1/notifications/{userId}/cleanup:
+    delete:
+      tags:
+        - Notifications
+      summary: Clean up old notifications
+      description: Removes old notifications based on age and read status
+      operationId: cleanupNotifications
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: olderThan
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 365
+            default: 30
+          description: Days old
+        - name: readOnly
+          in: query
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: Cleanup completed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      deletedCount:
+                        type: integer
+                      olderThan:
+                        type: integer
+                      readOnly:
+                        type: boolean
+                      cutoffDate:
+                        type: string
+                        format: date-time
+
+  /api/v1/admin/dashboard:
+    get:
+      tags:
+        - Admin
+      summary: Admin dashboard statistics
+      description: Returns comprehensive dashboard statistics for admins
+      operationId: getAdminDashboard
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Dashboard statistics retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/AdminDashboard'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/admin/users/analytics:
+    get:
+      tags:
+        - Admin
+      summary: User analytics
+      description: Returns detailed user analytics and trends
+      operationId: getUserAnalytics
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [7d, 30d, 90d, 1y]
+            default: 30d
+        - name: groupBy
+          in: query
+          schema:
+            type: string
+            enum: [day, week, month]
+            default: day
+      responses:
+        '200':
+          description: User analytics retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/UserAnalytics'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
   /api/v1/admin/users:
     get:
       tags:
@@ -869,7 +2814,7 @@ paths:
             type: string
             enum: [asc, desc]
             default: desc
-          example: "desc"
+          example: desc
       responses:
         '200':
           description: Users retrieved successfully
@@ -1164,6 +3109,365 @@ components:
             field: "email"
             value: "invalid-email"
 
+      ProfileInput:
+        type: object
+        properties:
+          dateOfBirth:
+            type: string
+            format: date
+          gender:
+            type: string
+            enum: [MALE, FEMALE, OTHER, PREFER_NOT_TO_SAY]
+          bio:
+            type: string
+            maxLength: 500
+          website:
+            type: string
+            format: uri
+          company:
+            type: string
+            maxLength: 100
+          location:
+            type: string
+            maxLength: 100
+          timezone:
+            type: string
+          language:
+            type: string
+            minLength: 2
+            maxLength: 5
+          currency:
+            type: string
+            minLength: 3
+            maxLength: 3
+          socialLinks:
+            type: object
+            properties:
+              twitter:
+                type: string
+                format: uri
+              linkedin:
+                type: string
+                format: uri
+              github:
+                type: string
+                format: uri
+          marketingEmails:
+            type: boolean
+          productUpdates:
+            type: boolean
+
+      Notification:
+        type: object
+        properties:
+          id:
+            type: string
+            format: uuid
+          userId:
+            type: string
+            format: uuid
+          type:
+            type: string
+            enum: [SYSTEM, ORDER, PAYMENT, PROMOTION, SECURITY, NEWSLETTER, PRODUCT_UPDATE, ACCOUNT]
+          title:
+            type: string
+          message:
+            type: string
+          data:
+            type: object
+          read:
+            type: boolean
+          readAt:
+            type: string
+            format: date-time
+          priority:
+            type: string
+            enum: [LOW, NORMAL, HIGH, URGENT]
+          emailSent:
+            type: boolean
+          emailSentAt:
+            type: string
+            format: date-time
+          pushSent:
+            type: boolean
+          pushSentAt:
+            type: string
+            format: date-time
+          createdAt:
+            type: string
+            format: date-time
+          updatedAt:
+            type: string
+            format: date-time
+
+      NotificationInput:
+        type: object
+        required:
+          - type
+          - title
+          - message
+        properties:
+          type:
+            type: string
+            enum: [SYSTEM, ORDER, PAYMENT, PROMOTION, SECURITY, NEWSLETTER, PRODUCT_UPDATE, ACCOUNT]
+          title:
+            type: string
+            maxLength: 200
+          message:
+            type: string
+            maxLength: 1000
+          data:
+            type: object
+          priority:
+            type: string
+            enum: [LOW, NORMAL, HIGH, URGENT]
+            default: NORMAL
+          sendEmail:
+            type: boolean
+            default: false
+          sendPush:
+            type: boolean
+            default: false
+
+      NotificationStats:
+        type: object
+        properties:
+          summary:
+            type: object
+            properties:
+              total:
+                type: integer
+              unread:
+                type: integer
+              read:
+                type: integer
+              readPercentage:
+                type: string
+          distribution:
+            type: object
+            properties:
+              byType:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    type:
+                      type: string
+                    count:
+                      type: integer
+              byPriority:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    priority:
+                      type: string
+                    count:
+                      type: integer
+          recentActivity:
+            type: array
+            items:
+              type: object
+              properties:
+                date:
+                  type: string
+                  format: date-time
+                count:
+                  type: integer
+
+      AdminDashboard:
+        type: object
+        properties:
+          stats:
+            type: object
+            properties:
+              totalUsers:
+                type: integer
+              activeUsers:
+                type: integer
+              newUsersToday:
+                type: integer
+              verifiedUsers:
+                type: integer
+              adminUsers:
+                type: integer
+              verificationRate:
+                type: string
+          charts:
+            type: object
+            properties:
+              dailyGrowth:
+                type: array
+                items:
+                  type: object
+              topCountries:
+                type: array
+                items:
+                  type: object
+          recentActivity:
+            type: object
+            properties:
+              logins:
+                type: array
+                items:
+                  type: object
+
+      UserAnalytics:
+        type: object
+        properties:
+          period:
+            type: string
+          groupBy:
+            type: string
+          registrations:
+            type: array
+            items:
+              type: object
+          roleDistribution:
+            type: array
+            items:
+              type: object
+          verificationStats:
+            type: array
+            items:
+              type: object
+          loginStats:
+            type: array
+            items:
+              type: object
+
+      AuditLog:
+        type: object
+        properties:
+          id:
+            type: string
+            format: uuid
+          userId:
+            type: string
+            format: uuid
+          action:
+            type: string
+          resource:
+            type: string
+          resourceId:
+            type: string
+          oldValues:
+            type: object
+          newValues:
+            type: object
+          ipAddress:
+            type: string
+          userAgent:
+            type: string
+          metadata:
+            type: object
+          severity:
+            type: string
+            enum: [DEBUG, INFO, WARN, ERROR, CRITICAL]
+          createdAt:
+            type: string
+            format: date-time
+          user:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              email:
+                type: string
+              firstName:
+                type: string
+              lastName:
+                type: string
+
+      SystemHealth:
+        type: object
+        properties:
+          database:
+            type: object
+            properties:
+              status:
+                type: string
+              connectionPool:
+                type: string
+          application:
+            type: object
+            properties:
+              activeConnections:
+                type: integer
+              recentErrors:
+                type: integer
+              uptime:
+                type: number
+              memoryUsage:
+                type: object
+          performance:
+            type: object
+          timestamp:
+            type: string
+            format: date-time
+
+      UserReport:
+        type: object
+        properties:
+          id:
+            type: string
+            format: uuid
+          email:
+            type: string
+          firstName:
+            type: string
+          lastName:
+            type: string
+          role:
+            type: string
+          isActive:
+            type: boolean
+          emailVerified:
+            type: boolean
+          lastLoginAt:
+            type: string
+            format: date-time
+          createdAt:
+            type: string
+            format: date-time
+          profile:
+            type: object
+            properties:
+              location:
+                type: string
+              company:
+                type: string
+          _count:
+            type: object
+            properties:
+              addresses:
+                type: integer
+              sessions:
+                type: integer
+
+      PaginationMeta:
+        type: object
+        properties:
+          page:
+            type: integer
+            example: 1
+          limit:
+            type: integer
+            example: 20
+          total:
+            type: integer
+            example: 150
+          totalPages:
+            type: integer
+            example: 8
+          hasNextPage:
+            type: boolean
+            example: true
+          hasPrevPage:
+            type: boolean
+            example: false
+
 tags:
   - name: Health
     description: Service health and monitoring endpoints
@@ -1178,7 +3482,9 @@ tags:
   - name: Users
     description: User operations (protected)
   - name: Admin
-    description: Administrative operations (admin only)
+    description Administrative operations (admin only)
+  - name: Notifications
+    description User notification management
 
 externalDocs:
   description: CloudMart Documentation
